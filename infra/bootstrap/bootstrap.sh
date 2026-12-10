@@ -59,9 +59,14 @@ add_fic() {
       \"subject\": \"$subject\", \"audiences\": [\"api://AzureADTokenExchange\"]}" -o none
   fi
 }
-add_fic gh-main "repo:${REPO}:ref:refs/heads/main"
-add_fic gh-pr "repo:${REPO}:pull_request"
-add_fic gh-env-prod "repo:${REPO}:environment:prod"
+# GitHub now sends subjects with numeric IDs (owner@id/repo@id). Register both forms.
+IDS="$(gh api "repos/${REPO}" -q '"\(.owner.login)@\(.owner.id)/\(.name)@\(.id)"')"
+for subj in "$REPO" "$IDS"; do
+  sfx="$( [[ "$subj" == "$REPO" ]] && echo "" || echo "-ids" )"
+  add_fic "gh-main${sfx}" "repo:${subj}:ref:refs/heads/main"
+  add_fic "gh-pr${sfx}" "repo:${subj}:pull_request"
+  add_fic "gh-env-prod${sfx}" "repo:${subj}:environment:prod"
+done
 
 echo "== role assignments (least privilege that still lets Terraform work)"
 RG_ID="$(az group show -n "$APP_RG" --query id -o tsv)"
