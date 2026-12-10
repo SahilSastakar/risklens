@@ -20,6 +20,8 @@ from risklens.common.schemas import DecisionEvent
 from risklens.feature_updater.updater import FeatureUpdater
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
+# The Azure SDK logs every HTTP call at INFO. That would fill the daily log cap.
+logging.getLogger("azure").setLevel(logging.WARNING)
 log = logging.getLogger("risklens.feature_updater")
 
 if os.getenv("APPLICATIONINSIGHTS_CONNECTION_STRING"):

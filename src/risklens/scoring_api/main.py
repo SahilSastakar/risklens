@@ -23,6 +23,8 @@ from risklens.scoring_api.publisher import EventHubPublisher, NullPublisher, Pub
 from risklens.scoring_api.settings import Settings
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
+# The Azure SDK logs every HTTP call at INFO. That would fill the daily log cap.
+logging.getLogger("azure").setLevel(logging.WARNING)
 log = logging.getLogger("risklens.scoring_api")
 
 if os.getenv("APPLICATIONINSIGHTS_CONNECTION_STRING"):
