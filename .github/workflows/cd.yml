@@ -1,0 +1,116 @@
+name: cd
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "evidence/**", "**.md"]
+  workflow_dispatch:
+    inputs:
+      eventhub_capacity:
+        description: "Event Hubs throughput units (raise only for load tests)"
+        default: "1"
+      scorer_min_replicas:
+        description: "Scorer minimum replicas (2 during load tests, 0 when idle)"
+        default: "0"
+      scorer_max_replicas:
+        description: "Scorer maximum replicas"
+        default: "10"
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
+
+  build:
+    needs: ci
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - run: az acr login --name ${{ vars.ACR_NAME }}
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ vars.ACR_NAME }}.azurecr.io/risklens:${{ github.sha }}
+            ${{ vars.ACR_NAME }}.azurecr.io/risklens:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: prod
+    defaults:
+      run:
+        working-directory: infra
+    env:
+      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      ARM_USE_OIDC: "true"
+      TF_VAR_acr_name: ${{ vars.ACR_NAME }}
+      TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
+      TF_VAR_image_tag: ${{ github.sha }}
+      TF_VAR_eventhub_capacity: ${{ inputs.eventhub_capacity || '1' }}
+      TF_VAR_scorer_min_replicas: ${{ inputs.scorer_min_replicas || '0' }}
+      TF_VAR_scorer_max_replicas: ${{ inputs.scorer_max_replicas || '10' }}
+    outputs:
+      scorer_url: ${{ steps.out.outputs.scorer_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+      - name: Terraform init
+        run: |
+          terraform init -input=false \
+            -backend-config="resource_group_name=${{ vars.TF_STATE_RG }}" \
+            -backend-config="storage_account_name=${{ vars.TF_STATE_SA }}" \
+            -backend-config="container_name=tfstate"
+      - name: Terraform apply
+        run: terraform apply -input=false -auto-approve
+      - id: out
+        run: echo "scorer_url=$(terraform output -raw scorer_url)" >> "$GITHUB_OUTPUT"
+
+  smoke:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen
+      - name: Health check (allows for a cold start)
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS "${{ needs.deploy.outputs.scorer_url }}/health" && exit 0
+            sleep 10
+          done
+          exit 1
+      - name: Smoke test, 20 requests at 2 per second
+        run: |
+          uv run python -m risklens.generator.loadgen \
+            --url "${{ needs.deploy.outputs.scorer_url }}/v1/score" \
+            --rps 2 --duration 10 --out smoke.json
+          python3 -c "import json,sys; s=json.load(open('smoke.json')); sys.exit(0 if s['error_rate']==0 else 1)"
+          { echo '### Smoke test'; echo '```json'; cat smoke.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smoke-${{ github.sha }}
+          path: smoke.json

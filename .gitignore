@@ -221,3 +221,27 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+.terraform.lock.hcl.bak
+
+# Local
+.DS_Store
+.env
+*.onnx.tmp
+infra/backend.hcl
+infra/local.tfvars
+data/
+
+# Local editor and assistant tooling (never committed)
+.claude/
+.claude*
+CLAUDE.md
+CLAUDE.local.md
+**/CLAUDE.md
+.mcp.json
