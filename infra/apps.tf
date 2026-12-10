@@ -61,12 +61,12 @@ resource "azurerm_container_app" "redis" {
     min_replicas = 1
     max_replicas = 1
     container {
-      name    = "redis"
-      image   = "docker.io/library/redis:7.4-alpine"
-      cpu     = 0.5
-      memory  = "1Gi"
-      command = ["redis-server"]
-      args    = ["--save", "", "--appendonly", "no", "--maxmemory", "700mb", "--maxmemory-policy", "allkeys-lru"]
+      name   = "redis"
+      image  = "docker.io/library/redis:7.4-alpine"
+      cpu    = 0.5
+      memory = "1Gi"
+      # Wrapped in sh because an empty "--save" argument crashes the azurerm provider.
+      command = ["sh", "-c", "exec redis-server --save '' --appendonly no --maxmemory 700mb --maxmemory-policy allkeys-lru"]
     }
   }
 
