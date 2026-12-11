@@ -17,3 +17,7 @@ output "app_insights_name" {
 output "log_analytics_workspace_id" {
   value = azurerm_log_analytics_workspace.law.workspace_id
 }
+
+output "databricks_workspace_url" {
+  value = "https://${azurerm_databricks_workspace.main.workspace_url}"
+}
