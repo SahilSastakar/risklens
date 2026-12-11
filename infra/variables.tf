@@ -51,7 +51,7 @@ variable "alert_email" {
 }
 
 variable "budget_amount" {
-  description = "Monthly budget for the resource group, in the billing currency."
+  description = "Monthly budget for the resource group, in the billing currency which is INR"
   type        = number
-  default     = 60
+  default     = 5000
 }
