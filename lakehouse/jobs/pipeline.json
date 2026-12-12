@@ -1,0 +1,21 @@
+{
+  "name": "risklens-pipeline",
+  "max_concurrent_runs": 1,
+  "schedule": {
+    "quartz_cron_expression": "0 0 2 * * ?",
+    "timezone_id": "Australia/Sydney",
+    "pause_status": "PAUSED"
+  },
+  "environments": [
+    {"environment_key": "dbt", "spec": {"client": "2", "dependencies": ["dbt-databricks>=1.9,<2.0"]}}
+  ],
+  "tasks": [
+    {"task_key": "bronze", "notebook_task": {"notebook_path": "ROOT/notebooks/01_bronze_stream"}},
+    {"task_key": "silver", "depends_on": [{"task_key": "bronze"}],
+     "notebook_task": {"notebook_path": "ROOT/notebooks/02_silver_stream"}},
+    {"task_key": "gold", "depends_on": [{"task_key": "silver"}], "environment_key": "dbt",
+     "dbt_task": {"source": "WORKSPACE", "project_directory": "ROOT/dbt",
+                  "commands": ["dbt build"], "warehouse_id": "89a245f6e2da540d",
+                  "catalog": "risklens", "schema": "gold"}}
+  ]
+}

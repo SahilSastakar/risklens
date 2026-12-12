@@ -82,3 +82,34 @@ resource "azurerm_role_assignment" "developer" {
   role_definition_name = each.value.role
   scope                = each.value.scope
 }
+
+# ---- Secrets the container apps read, by reference ---------------------------------
+# The pipeline has to read these on every plan, so it needs a data plane role too.
+resource "azurerm_role_assignment" "pipeline_secrets" {
+  count                = var.pipeline_object_id == "" ? 0 : 1
+  principal_id         = var.pipeline_object_id
+  principal_type       = "ServicePrincipal"
+  role_definition_name = "Key Vault Secrets Officer"
+  scope                = azurerm_key_vault.main.id
+}
+
+resource "azurerm_key_vault_secret" "appinsights_conn" {
+  name         = "appinsights-conn"
+  value        = azurerm_application_insights.ai.connection_string
+  key_vault_id = azurerm_key_vault.main.id
+  depends_on   = [azurerm_role_assignment.developer, azurerm_role_assignment.pipeline_secrets]
+}
+
+resource "azurerm_key_vault_secret" "eh_listen_conn" {
+  name         = "eh-listen-conn"
+  value        = azurerm_eventhub_authorization_rule.listen.primary_connection_string
+  key_vault_id = azurerm_key_vault.main.id
+  depends_on   = [azurerm_role_assignment.developer, azurerm_role_assignment.pipeline_secrets]
+}
+
+resource "azurerm_key_vault_secret" "storage_conn" {
+  name         = "storage-conn"
+  value        = azurerm_storage_account.lake.primary_connection_string
+  key_vault_id = azurerm_key_vault.main.id
+  depends_on   = [azurerm_role_assignment.developer, azurerm_role_assignment.pipeline_secrets]
+}

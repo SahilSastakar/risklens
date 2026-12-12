@@ -61,3 +61,9 @@ variable "developer_object_id" {
   type        = string
   default     = ""
 }
+
+variable "pipeline_object_id" {
+  description = "Object ID of the GitHub pipeline service principal. Empty skips its Key Vault role."
+  type        = string
+  default     = ""
+}

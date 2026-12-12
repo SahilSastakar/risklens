@@ -29,3 +29,18 @@ clean-targets:         # directories to be removed by `dbt clean`
 # In this example config, we tell dbt to build all models in the example/
 # directory as views. These settings can be overridden in the individual model
 # files using the `{{ config(...) }}` macro.
+
+on-run-start:
+  - "{{ region_filter_setup_schema() }}"
+  - "{{ region_filter_setup_table() }}"
+  - "{{ region_filter_setup_default() }}"
+  - "{{ region_filter_setup_function() }}"
+
+# The two gold tables with a region column get the row filter every time they are rebuilt.
+models:
+  risklens:
+    gold:
+      fct_decisions:
+        +post-hook: "alter table {{ this }} set row filter risklens.security.region_filter on (region)"
+      daily_risk_metrics:
+        +post-hook: "alter table {{ this }} set row filter risklens.security.region_filter on (region)"

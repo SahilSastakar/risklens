@@ -1,0 +1,13 @@
+Poison message drill. Synthetic data.
+
+Sent 3 broken events to partition 0, marker poison-drill-20261212T144254.
+
+Updater log (it logged each one and carried on):
+WARNING:risklens.feature_updater:poison event on partition 0 offset 38654705664	PrimaryResult	2026-12-12T14:43:33.9041493Z
+WARNING:risklens.feature_updater:poison event on partition 0 offset 38654705776	PrimaryResult	2026-12-12T14:43:33.9041493Z
+WARNING:risklens.feature_updater:poison event on partition 0 offset 38654705920	PrimaryResult	2026-12-12T14:43:33.9041493Z
+
+risklens.silver.decisions_quarantine after the bronze and silver notebooks:
+invalid_json            1
+missing_transaction_id  1
+non_positive_amount     1

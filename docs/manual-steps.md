@@ -150,3 +150,13 @@ CREATE SCHEMA IF NOT EXISTS risklens.gold;
 **Related Terraform problem:** the workspace SKU `trial` failed with `TrialSkuNotSupportedForSubscriptionType`. Changed to `premium` in `infra/databricks.tf`.
 
 **At work:** a normal subscription would use a job cluster for scheduled runs (cheaper per DBU) and an all-purpose cluster only for development.
+
+## 12 December 2026: steps run from a laptop, outside the pipeline
+- `terraform apply` of the Key Vault secret references (same code and state the pipeline uses).
+- `scripts/deploy_job.sh` creates the Databricks job `risklens-pipeline`. The schedule is paused.
+- `databricks lakeview create` and `update` for the dashboard in `dashboards/risklens.lvdash.json`.
+- `scripts/burst_job.py` creates the Container Apps job `job-risklens-burst` for the burst test.
+- Failure drills and canary: `scripts/drill_updater.py`, `scripts/send_poison.py`, `scripts/canary.py`.
+- For the drills, `az containerapp` changed replica limits and revisions by hand. The next
+  `terraform apply` returns them to the values in `infra/`.
+- Tomorrow before pushing: set the GitHub variable `PIPELINE_OBJECT_ID` (see `infra/bootstrap/bootstrap.sh`).

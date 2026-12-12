@@ -1,0 +1,16 @@
+Updater stopped drill. Synthetic data.
+
+13:25:21 events processed before: 104100
+13:25:22 updater stopped (ca-risklens-updater--0000013 deactivated)
+14:01:03 scoring while stopped: 3000 sent, statuses {'200': 2955, 'ReadTimeout': 16, 'ReadError': 28, 'ConnectError': 1}, degraded 4, server p99 19.85 ms
+14:01:08 events processed while stopped: 0, backlog 2955
+14:01:12 updater started again
+14:01:16 processed 0 of 2955 after 4 s
+14:01:30 processed 0 of 2955 after 18 s
+14:16:44 processed 2981 of 2955 after 33 s
+14:16:44 caught up
+
+Note: the laptop slept during this run, so the times printed above include pauses.
+The last checkpoint blob was written at 14:01:33 UTC, 21 s after the restart at 14:01:12.
+That is the real catch-up time. 2,981 events were processed against 2,955 accepted
+responses: the difference is requests the client gave up on but the scorer completed.

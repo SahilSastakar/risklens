@@ -1,0 +1,7 @@
+Databricks job risklens-pipeline, run 981485938990731. Synthetic data.
+Daily 02:00 Australia/Sydney schedule is defined and paused to avoid cost; this run was started by hand.
+
+result: SUCCESS
+  silver   SUCCESS  14:52:28 to 14:52:54 UTC
+  gold     SUCCESS  14:52:55 to 14:54:10 UTC
+  bronze   SUCCESS  14:52:00 to 14:52:27 UTC
