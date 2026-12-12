@@ -5,7 +5,6 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-import httpx
 from azure.identity import DefaultAzureCredential, get_bearer_token_provider
 from azure.search.documents import SearchClient
 from azure.search.documents.indexes import SearchIndexClient
@@ -20,7 +19,7 @@ from azure.search.documents.indexes.models import (
     VectorSearchProfile,
 )
 from azure.search.documents.models import VectorizedQuery
-from openai import AzureOpenAI
+from openai import AzureOpenAI, Timeout
 
 INDEX = "policies"
 POLICIES = Path(__file__).resolve().parents[3] / "docs" / "policies"
@@ -34,8 +33,8 @@ def openai_client() -> AzureOpenAI:
         azure_endpoint=os.environ["AZURE_OPENAI_ENDPOINT"],
         azure_ad_token_provider=token,
         api_version="2024-10-21",
-        max_retries=6,
-        timeout=httpx.Timeout(60.0, connect=20.0),
+        max_retries=2,
+        timeout=Timeout(45.0, connect=15.0),
     )
 
 

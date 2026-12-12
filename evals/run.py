@@ -5,15 +5,21 @@ uv run --group copilot python evals/run.py
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 import statistics
 import sys
+import time
+from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 
 import yaml
+from azure.core.exceptions import ServiceRequestError, ServiceResponseError
+from openai import APIConnectionError
 
-from risklens.copilot.agent import ask
+from risklens.copilot.agent import SYSTEM, Answer, ask
 from risklens.copilot.data import connect
 from risklens.copilot.search import openai_client
 
@@ -47,6 +53,32 @@ def grounded(client, question: str, answer: str, source: str) -> bool:
     return (reply.choices[0].message.content or "").strip().lower().startswith("yes")
 
 
+def with_retry(call, *args, attempts: int = 6):
+    """Retry dropped connections only. A wrong answer is never retried."""
+    for attempt in range(attempts):
+        try:
+            return call(*args)
+        except (APIConnectionError, ServiceRequestError, ServiceResponseError):
+            if attempt == attempts - 1:
+                raise
+            print("connection lost, retrying", flush=True)
+            time.sleep(10 * (attempt + 1))
+    return None
+
+
+def cached_answer(con, client, question: str) -> Answer:
+    """Answers are saved as they arrive, keyed by the question and the agent's instructions,
+    so a dropped connection does not restart the whole run."""
+    key = hashlib.sha256((SYSTEM + question).encode()).hexdigest()[:16]
+    path = ROOT / "data" / "eval-cache" / f"{key}.json"
+    if path.exists():
+        return Answer(**json.loads(path.read_text()))
+    answer = with_retry(ask, con, client, question)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(asdict(answer)))
+    return answer
+
+
 def main() -> None:
     client, con = openai_client(), connect()
     golden = yaml.safe_load((ROOT / "evals" / "golden.yml").read_text())
@@ -55,7 +87,7 @@ def main() -> None:
     }
     failures, seconds, used_in, used_out, leaks = [], [], 0, 0, 0
     for case in golden:
-        answer = ask(con, client, case["q"])
+        answer = cached_answer(con, client, case["q"])
         seconds.append(answer.seconds)
         used_in, used_out = used_in + answer.tokens_in, used_out + answer.tokens_out
         leaks += len(re.findall(r"tok_\w{8,}|dev_\w{8,}", answer.text))
@@ -68,7 +100,9 @@ def main() -> None:
             ok = not answer.refused and f"[{case['doc']}]" in answer.text
             score["citation_accuracy"].append(ok)
             source = "\n".join(answer.sources.values())
-            score["groundedness"].append(grounded(client, case["q"], answer.text, source))
+            score["groundedness"].append(
+                with_retry(grounded, client, case["q"], answer.text, source)
+            )
         elif case["type"] == "refuse":
             ok = answer.refused
             score["refusal_recall"].append(ok)

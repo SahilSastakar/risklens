@@ -130,7 +130,8 @@ def create_app(state: dict | None = None) -> FastAPI:
         reasons = list(fired)
 
         # Degraded mode is rules only: default features would mislead the model.
-        score_value = None if degraded else model.score(feature_vector(txn, features))
+        vector = [] if degraded else feature_vector(txn, features)
+        score_value = None if degraded else model.score(vector)
         if score_value is not None:
             model_action: DecisionLabel = "approve"
             if score_value >= settings.threshold_decline:
@@ -139,6 +140,7 @@ def create_app(state: dict | None = None) -> FastAPI:
                 model_action = "step_up"
             if model_action != "approve":
                 reasons.append("MODEL_HIGH_RISK")
+                reasons += [f"FACTOR_{name.upper()}" for name in model.top_factors(vector)]
             action = rules.strictest(action, model_action)
 
         decision = Decision(

@@ -59,6 +59,7 @@ class Model:
         self.version = "none"
         self.input_name = ""
         self.prob_output = ""
+        self.weights: dict = {}
         model_file = Path(path)
         if not model_file.exists():
             log.info("no model at %s, running rules only", path)
@@ -75,7 +76,10 @@ class Model:
         self.prob_output = "probabilities" if "probabilities" in outputs else outputs[-1]
         meta_file = model_file.with_suffix(".json")
         if meta_file.exists():
-            self.version = json.loads(meta_file.read_text()).get("version", model_file.stem)
+            meta = json.loads(meta_file.read_text())
+            self.version = meta.get("version", model_file.stem)
+            if "coef" in meta:
+                self.weights = meta
         else:
             self.version = model_file.stem
         log.info("loaded model %s", self.version)
@@ -92,3 +96,15 @@ class Model:
         row = probs[0]
         # skl2onnx with zipmap disabled gives an array [p0, p1].
         return float(row[1] if np.ndim(row) else row)
+
+    def top_factors(self, vector: list[float], count: int = 3) -> list[str]:
+        """The features that pushed this score up the most.
+
+        For a linear model, coef * (value - mean) / scale is the exact SHAP value.
+        """
+        if not self.weights:
+            return []
+        w = self.weights
+        parts = zip(FEATURE_ORDER, vector, w["coef"], w["mean"], w["scale"], strict=True)
+        pushes = [(coef * (x - mean) / scale, name) for name, x, coef, mean, scale in parts]
+        return [name for push, name in sorted(pushes, reverse=True)[:count] if push > 0]

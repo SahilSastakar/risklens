@@ -191,3 +191,11 @@ def test_shipped_model_ranks_card_testing_above_a_normal_payment():
         feature_vector(burst, Features(attempts_1m=9, attempts_5m=12, first_seen_device=True))
     )
     assert 0 <= normal < risky <= 1
+
+
+def test_top_factors_explain_what_raised_the_score():
+    model = Model("models/model.onnx")
+    txn = make_txn(amount=900, channel="online", merchant_category="gift_cards")
+    factors = model.top_factors(feature_vector(txn, Features(first_seen_device=True)))
+    assert 0 < len(factors) <= 3
+    assert "is_online" in factors

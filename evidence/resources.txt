@@ -1,0 +1,21 @@
+Azure resources in rg-risklens, listed 2026-12-12T09:43:28Z
+Name
+------------------------------------
+acrrisklens640e32
+evhns-risklens-8fvp4e
+id-risklens-updater
+strisklens8fvp4e
+vnet-risklens
+id-risklens-scorer
+log-risklens-8fvp4e
+appi-risklens-8fvp4e
+cae-risklens
+ca-risklens-redis
+ca-risklens-updater
+ca-risklens-scorer
+Application Insights Smart Detection
+dbw-risklens-8fvp4e
+dbac-risklens-8fvp4e
+oai-risklens-8fvp4e
+kv-risklens-8fvp4e
+srch-risklens-8fvp4e
