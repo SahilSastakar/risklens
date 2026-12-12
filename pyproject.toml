@@ -19,6 +19,16 @@ dependencies = [
 ]
 
 [dependency-groups]
+copilot = [
+    "azure-search-documents>=11.5",
+    "duckdb>=1.1",
+    "mcp>=1.2",
+    "openai>=1.60",
+    "pandas>=2.2",
+    "pyarrow>=16",
+    "pyyaml>=6",
+    "sqlglot>=26",
+]
 dev = [
     "pytest>=8",
     "pytest-asyncio>=0.23",

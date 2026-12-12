@@ -1,0 +1,6 @@
+# The evaluation fails below these. Set before the first run and not lowered to pass.
+number_accuracy: 0.90
+citation_accuracy: 0.85
+groundedness: 0.85
+refusal_recall: 0.90
+leaks: 0
