@@ -78,6 +78,7 @@ def main() -> None:
         "runs": [
             {"name": "100 rps, before tuning", **load_run("rps100")},
             {"name": "100 rps, after tuning", **load_run("rps100-tuned")},
+            {"name": "100 rps, model live", **load_run("rps100-model")},
             {"name": "20 rps, Redis stopped", **load_run("drill-redis-down")},
         ],
         "reports": {

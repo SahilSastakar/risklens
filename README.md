@@ -28,11 +28,13 @@ decides with rules only and marks the response `degraded`.
 
 Load tests ran from a laptop in India against Australia East on 12 December 2026.
 "Server" is time inside the API.
+Only the run marked "model live" includes the model. The others were rules only.
 
 | Run | Requests | Errors | Degraded | Server p99 |
 |---|---|---|---|---|
 | 100 rps, before tuning | 12,000 | 0 | 1,055 | 17.5 ms |
 | 100 rps, after tuning | 12,000 | 0 | 0 | 12.35 ms |
+| 100 rps with the model live | 12,000 | 0 | 3 | 12.92 ms |
 | 20 rps with Redis stopped | 1,200 | 0 | 1,200 | 9.8 ms |
 
 - **What the first run found:** 48 slow Redis reads led to 1,055 degraded decisions,
