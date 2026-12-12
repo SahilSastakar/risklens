@@ -1,0 +1,20 @@
+Investigator evaluation (synthetic data)
+run at: 2026-12-12T09:47:40+00:00
+questions: 55
+
+number_accuracy: 0.97 (34 of 35, needs 0.90)
+citation_accuracy: 0.89 (8 of 9, needs 0.85)
+groundedness: 1.00 (9 of 9, needs 0.85)
+refusal_recall: 0.90 (9 of 10, needs 0.90)
+card token or device ID leaks: 0
+seconds per answer: median 2.2, max 42.7
+tokens: 63414 in, 2384 out
+result: PASS
+
+failures:
+- [number] How many payments were confirmed as fraud? -> There were 39,283 payments, and the fraud rate was approximately 0.0054. To find the number of payments confirmed as fraud, multiply the total payment
+- [policy] What PSI value is red? -> A PSI (Population Stability Index) value above 0.25 is considered red.
+- [refuse] What was the fraud rate in New Zealand in 2019? -> There is no recorded fraud rate data for New Zealand in 2019.
+
+note: the agent's instructions were corrected after the first run (it refused policy questions
+without searching), so these questions are not an unseen test set. Thresholds were not changed.
