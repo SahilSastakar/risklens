@@ -1,0 +1,10 @@
+Application Insights, POST /v1/score, server-side request duration in milliseconds.
+Source: Application Insights query API, read on 2026-12-12. Data is sampled;
+"requests" is sum(itemCount), "sampled rows" is what was stored.
+
+Window                          sampled rows  requests  avg   p50  p95   p99
+100 rps tuned run (06:57:30-06:59:30 UTC)  908     12134    7.0     6   10    13
+
+All of the last 12 hours        -            3550 rows   17.7    7   70   139
+(the 12-hour figure includes cold starts, the buggy publisher before the fix and
+the run where the laptop could not keep up, so it is not a performance result)

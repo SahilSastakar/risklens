@@ -1,0 +1,13 @@
+Azure actual cost, 10 to 12 December 2026, RiskLens resource groups only (INR).
+Source: Cost Management query API, read on 2026-12-12. Billing data lags 8 to 24 hours,
+so this is lower than the final figure.
+
+Azure Databricks (rg-risklens)          536.85
+Event Hubs                              122.64
+Container Registry                       28.90
+Virtual network (Container Apps infra)   20.71
+Storage (all RiskLens groups)            10.66
+Other                                     0.01
+Total                                   719.77
+
+Container Apps shows no charge in this period.
