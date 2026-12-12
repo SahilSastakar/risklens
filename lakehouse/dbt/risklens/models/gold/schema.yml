@@ -3,40 +3,139 @@ version: 2
 models:
   - name: fct_decisions
     description: Every payment decision, one row per transaction. Synthetic data.
+    config:
+      contract: {enforced: true}
     columns:
       - name: transaction_id
-        description: Unique ID of the payment. The key of this table.
+        data_type: string
+        description: Unique payment ID. The key of this table.
+        data_tests: [unique, not_null]
+      - name: account_id
+        data_type: string
+        description: Account that paid.
         data_tests:
-          - unique
           - not_null
+          - relationships:
+              arguments: {to: "ref('dim_account')", field: account_id}
+      - name: merchant_id
+        data_type: string
+        description: Merchant that was paid.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: "ref('dim_merchant')", field: merchant_id}
+      - name: merchant_category
+        data_type: string
+        description: Type of merchant.
+        data_tests: [not_null]
+      - name: region
+        data_type: string
+        description: Australian region of the account.
+        data_tests: [not_null]
+      - name: channel
+        data_type: string
+        description: How the payment was made.
+        data_tests: [not_null]
+      - name: amount
+        data_type: double
+        description: Payment amount in AUD.
+        data_tests: [not_null]
       - name: decision
+        data_type: string
         description: What the scorer decided.
         data_tests:
           - not_null
           - accepted_values:
               arguments:
                 values: ['approve', 'step_up', 'decline']
-      - name: amount
-        description: Payment amount in AUD.
-        data_tests:
-          - not_null
+      - name: degraded
+        data_type: boolean
+        description: True when decided with rules only.
+        data_tests: [not_null]
+      - name: latency_ms
+        data_type: double
+        description: Time to decide, inside the API.
+        data_tests: [not_null]
+      - name: event_time
+        data_type: timestamp
+        description: When the payment happened.
+        data_tests: [not_null]
       - name: event_date
-        description: Calendar date of the payment, in UTC.
-        data_tests:
-          - not_null
-
-  - name: daily_risk_metrics
-    description: Risk rates per day and region. One row per event_date and region.
+        data_type: date
+        description: Date of the payment, UTC.
+        data_tests: [not_null]
+      - name: is_confirmed_fraud
+        data_type: boolean
+        description: True once a chargeback confirmed fraud.
+        data_tests: [not_null]
+      - name: chargeback_at
+        data_type: timestamp
+        description: When the chargeback arrived. Empty for genuine payments.
+  - name: dim_merchant
+    description: One row per merchant.
+    config:
+      contract: {enforced: true}
     columns:
-      - name: event_date
-        description: Calendar date of the payments.
-        data_tests:
-          - not_null
-      - name: region
-        description: Australian region of the account.
-        data_tests:
-          - not_null
-      - name: approval_rate
-        description: Share of payments approved, from 0 to 1.
-        data_tests:
-          - not_null
+      - name: merchant_id
+        data_type: string
+        description: Merchant ID. The key.
+        data_tests: [unique, not_null]
+      - name: main_category
+        data_type: string
+        description: Most common category.
+        data_tests: [not_null]
+      - name: payments
+        data_type: bigint
+        description: Payments received.
+        data_tests: [not_null]
+      - name: first_seen_at
+        data_type: timestamp
+        description: First payment.
+        data_tests: [not_null]
+      - name: last_seen_at
+        data_type: timestamp
+        description: Latest payment.
+        data_tests: [not_null]
+  - name: dim_account
+    description: One row per account.
+    config:
+      contract: {enforced: true}
+    columns:
+      - name: account_id
+        data_type: string
+        description: Account ID. The key.
+        data_tests: [unique, not_null]
+      - name: home_region
+        data_type: string
+        description: Most common region.
+        data_tests: [not_null]
+      - name: payments
+        data_type: bigint
+        description: Payments made.
+        data_tests: [not_null]
+      - name: total_amount
+        data_type: double
+        description: Total paid in AUD.
+        data_tests: [not_null]
+      - name: first_seen_at
+        data_type: timestamp
+        description: First payment.
+        data_tests: [not_null]
+      - name: last_seen_at
+        data_type: timestamp
+        description: Latest payment.
+        data_tests: [not_null]
+
+unit_tests:
+  - name: rates_count_confirmed_fraud_and_false_positives
+    model: daily_risk_metrics
+    given:
+      - input: ref('fct_decisions')
+        rows:
+          - {event_date: '2026-12-12', region: AU-VIC, amount: 100, decision: decline, degraded: false, latency_ms: 4, is_confirmed_fraud: true}
+          - {event_date: '2026-12-12', region: AU-VIC, amount: 50, decision: step_up, degraded: false, latency_ms: 6, is_confirmed_fraud: false}
+          - {event_date: '2026-12-12', region: AU-VIC, amount: 20, decision: approve, degraded: false, latency_ms: 5, is_confirmed_fraud: false}
+          - {event_date: '2026-12-12', region: AU-VIC, amount: 30, decision: approve, degraded: true, latency_ms: 5, is_confirmed_fraud: true}
+    expect:
+      rows:
+        - {event_date: '2026-12-12', region: AU-VIC, payments: 4, approval_rate: 0.5, fraud_rate: 0.5, false_positive_rate: 0.5, review_queue_size: 1, loss_amount_prevented: 100.0}

@@ -1,0 +1,63 @@
+# Governed metric definitions. One source for dbt (scripts/gen_metrics.py),
+# the investigator and the dashboard. All data is synthetic.
+grain: event_date, region
+model: fct_decisions
+metrics:
+  - name: payments
+    owner: risk-analytics
+    description: Number of payments decided.
+    sql: count(*)
+    type: bigint
+  - name: total_amount
+    owner: risk-analytics
+    description: Total value of payments in AUD.
+    sql: round(sum(amount), 2)
+    type: double
+  - name: approval_rate
+    owner: risk-policy
+    description: Share of payments approved, from 0 to 1.
+    sql: avg(case when decision = 'approve' then 1.0 else 0.0 end)
+    type: double
+  - name: step_up_rate
+    owner: risk-policy
+    description: Share of payments sent for another check.
+    sql: avg(case when decision = 'step_up' then 1.0 else 0.0 end)
+    type: double
+  - name: decline_rate
+    owner: risk-policy
+    description: Share of payments declined.
+    sql: avg(case when decision = 'decline' then 1.0 else 0.0 end)
+    type: double
+  - name: fraud_rate
+    owner: fraud-operations
+    description: Share of payments later confirmed as fraud, by event date.
+    sql: avg(case when is_confirmed_fraud then 1.0 else 0.0 end)
+    type: double
+  - name: false_positive_rate
+    owner: fraud-operations
+    description: Share of genuine payments that were stepped up or declined.
+    sql: >-
+      sum(case when decision <> 'approve' and not is_confirmed_fraud then 1.0 else 0.0 end)
+      / nullif(sum(case when not is_confirmed_fraud then 1.0 else 0.0 end), 0)
+    type: double
+  - name: review_queue_size
+    owner: fraud-operations
+    description: Payments waiting for another check.
+    sql: sum(case when decision = 'step_up' then 1 else 0 end)
+    type: bigint
+  - name: degraded_rate
+    owner: platform
+    description: Share of decisions made with rules only because features were unavailable.
+    sql: avg(case when degraded then 1.0 else 0.0 end)
+    type: double
+  - name: avg_latency_ms
+    owner: platform
+    description: Average time to decide, inside the API.
+    sql: round(avg(latency_ms), 2)
+    type: double
+  - name: loss_amount_prevented
+    owner: fraud-operations
+    description: Value of confirmed fraud that was stepped up or declined (synthetic).
+    sql: >-
+      round(sum(case when is_confirmed_fraud and decision <> 'approve' then amount else 0 end), 2)
+    type: double

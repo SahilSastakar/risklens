@@ -1,7 +1,56 @@
+version: 2
+
 sources:
-- name: silver
-  database: risklens
-  schema: silver
-  tables:
-  - name: decisions
-    description:  One row per payment decision, typed and deduplicated by the silver notebook.
+  - name: bronze
+    database: risklens
+    schema: bronze
+    tables:
+      - name: decisions_raw
+        description: Raw events as they arrived, append only.
+        columns:
+          - name: raw_json
+            description: The event exactly as received.
+            data_tests: [not_null]
+          - name: kafka_partition
+            description: Event Hubs partition.
+            data_tests: [not_null]
+          - name: kafka_offset
+            description: Position in the partition.
+            data_tests: [not_null]
+  - name: silver
+    database: risklens
+    schema: silver
+    tables:
+      - name: decisions
+        description: One row per payment decision, typed and deduplicated by the silver notebook.
+        columns:
+          - name: transaction_id
+            description: Unique payment ID.
+            data_tests: [unique, not_null]
+          - name: account_id
+            description: Account that paid.
+            data_tests: [not_null]
+          - name: card_token
+            description: Token for the card. Never a card number.
+            data_tests: [not_null]
+          - name: event_time
+            description: When the payment happened.
+            data_tests: [not_null]
+          - name: currency
+            description: Always AUD.
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: ['AUD']
+          - name: channel
+            description: How the payment was made.
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: ['card_present', 'online', 'wallet']
+      - name: decisions_quarantine
+        description: Events that failed a check, with the rule that failed.
+        columns:
+          - name: failure_reason
+            description: The check that failed.
+            data_tests: [not_null]
