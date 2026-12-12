@@ -15,7 +15,7 @@ class Settings:
     redis_port: int = field(default_factory=lambda: int(os.getenv("REDIS_PORT", "6379")))
     # Hot path budget for the feature read. Above this the scorer degrades to rules only.
     redis_timeout_s: float = field(
-        default_factory=lambda: float(os.getenv("REDIS_TIMEOUT_MS", "20")) / 1000
+        default_factory=lambda: float(os.getenv("REDIS_TIMEOUT_MS", "50")) / 1000
     )
     eventhub_namespace: str = field(default_factory=lambda: os.getenv("EVENTHUB_NAMESPACE", ""))
     eventhub_name: str = field(default_factory=lambda: os.getenv("EVENTHUB_NAME", "decisions"))

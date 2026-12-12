@@ -23,7 +23,7 @@ log = logging.getLogger(__name__)
 class CircuitBreaker:
     """Closed -> open after `threshold` straight failures, half-open after `cooldown_s`."""
 
-    def __init__(self, threshold: int = 5, cooldown_s: float = 10.0) -> None:
+    def __init__(self, threshold: int = 5, cooldown_s: float = 1) -> None:
         self.threshold = threshold
         self.cooldown_s = cooldown_s
         self.failures = 0

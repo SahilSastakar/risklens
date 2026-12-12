@@ -1,0 +1,8 @@
+Event Hubs check for evidence/load/after-fix-20rps.json
+Date: 2026-12-12. Deployed commit: baeed05.
+Source: az monitor metrics list, IncomingMessages, namespace evhns-risklens-8fvp4e, 1-minute totals (UTC).
+
+06:10  150
+06:11  949
+06:12  101
+total 1200  (requests sent by the load generator: 1200, scorer publisher: sent 1200, failed 0, dropped 0)
