@@ -1,0 +1,28 @@
+Monitoring report for the deployed model (synthetic data)
+run at: 2026-12-12T09:48:52+00:00
+baseline: train window. current: test window. Bins frozen on the baseline.
+
+score PSI 0.0009 (green)
+
+CSI per input:
+  attempts_1m: 0.0681 (green)
+  attempts_5m: 0.0978 (green)
+  attempts_60m: 0.0978 (green)
+  distinct_merchants_device_60m: 0.0756 (green)
+  log_amount_over_avg: 0.0715 (green)
+  first_seen_device: 0.0002 (green)
+  country_mismatch: 0.0000 (green)
+  impossible_travel: 0.0024 (green)
+  log_amount: 0.0020 (green)
+  is_online: 0.0000 (green)
+  high_risk_category: 0.0019 (green)
+  is_first_time_merchant: 0.0000 (green)
+
+fraud rate by score band (test window):
+  0.000 to 0.001:   7403 payments, fraud rate 0.0004, mean score 0.0002
+  0.001 to 0.005:   1931 payments, fraud rate 0.0031, mean score 0.0023
+  0.005 to 0.020:    890 payments, fraud rate 0.0011, mean score 0.0099
+  0.020 to 0.100:    321 payments, fraud rate 0.0374, mean score 0.0388
+  0.100 to 0.300:     76 payments, fraud rate 0.2895, mean score 0.1604
+  0.300 to 0.800:     26 payments, fraud rate 0.5769, mean score 0.4712
+  0.800 to 1.000:     28 payments, fraud rate 0.6786, mean score 0.9264

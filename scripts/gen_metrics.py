@@ -1,6 +1,6 @@
 """Generate the dbt metric model and its schema from metrics/metrics.yml.
 
-  uv run --group train python scripts/gen_metrics.py
+uv run --group train python scripts/gen_metrics.py
 """
 
 from __future__ import annotations
@@ -27,10 +27,18 @@ def main() -> None:
     (GOLD / "daily_risk_metrics.sql").write_text(model)
 
     columns = [
-        {"name": "event_date", "data_type": "date", "description": "Date of payment, UTC.",
-         "data_tests": ["not_null"]},
-        {"name": "region", "data_type": "string", "description": "Australian region.",
-         "data_tests": ["not_null"]},
+        {
+            "name": "event_date",
+            "data_type": "date",
+            "description": "Date of payment, UTC.",
+            "data_tests": ["not_null"],
+        },
+        {
+            "name": "region",
+            "data_type": "string",
+            "description": "Australian region.",
+            "data_tests": ["not_null"],
+        },
     ]
     for m in spec["metrics"]:
         column = {"name": m["name"], "data_type": m["type"], "description": m["description"]}
@@ -47,7 +55,9 @@ def main() -> None:
             }
         ],
     }
-    (GOLD / "metrics_schema.yml").write_text(f"# {NOTE}\n" + yaml.safe_dump(schema, sort_keys=False))
+    (GOLD / "metrics_schema.yml").write_text(
+        f"# {NOTE}\n" + yaml.safe_dump(schema, sort_keys=False)
+    )
     print(f"wrote {len(spec['metrics'])} metrics")
 
 

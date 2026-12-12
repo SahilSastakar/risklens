@@ -1,0 +1,6 @@
+Independent validation in R (test window, synthetic data)
+rows: 10675, fraud: 78
+
+deployed   Gini 0.896  KS 0.843  Brier 0.00486
+champion   Gini 0.999  KS 0.997  Brier 0.00170
+scorecard  Gini 0.998  KS 0.996  Brier 0.00222
