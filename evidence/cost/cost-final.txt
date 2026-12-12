@@ -1,0 +1,24 @@
+Cost this month by service (INR), read 2026-12-12T09:43:30Z
+0.0486396770844936	databricks-rg-ss_databricks_test-4gqno2nscfkv2	Bandwidth	INR
+1129.45476377593	databricks-rg-ss_databricks_test-4gqno2nscfkv2	NAT Gateway	INR
+18.8463112444701	databricks-rg-ss_databricks_test-4gqno2nscfkv2	Storage	INR
+78.7408375410803	databricks-rg-ss_databricks_test-4gqno2nscfkv2	Virtual Machines	INR
+125.426812500001	databricks-rg-ss_databricks_test-4gqno2nscfkv2	Virtual Network	INR
+394.365411381908	databricks_masterclass	Azure Databricks	INR
+0.0	databricks_masterclass	Bandwidth	INR
+0.00250853625000001	databricks_masterclass	Key Vault	INR
+0.000133433224031251	databricks_masterclass	NAT Gateway	INR
+0.0607576770625002	databricks_masterclass	Storage	INR
+0.0	me_rg-risklens-cae	Load Balancer	INR
+21.1699038871529	me_rg-risklens-cae	Virtual Network	INR
+536.845277317288	rg-risklens	Azure Databricks	INR
+0.0	rg-risklens	Bandwidth	INR
+30.1859434099109	rg-risklens	Container Registry	INR
+125.431471687996	rg-risklens	Event Hubs	INR
+0.0	rg-risklens	Log Analytics	INR
+0.0105219507782813	rg-risklens	NAT Gateway	INR
+0.0	rg-risklens	Service Bus	INR
+10.68690329575	rg-risklens	Storage	INR
+0.427336211252502	rg-risklens-dbw-managed	Storage	INR
+0.0	rg-risklens-tfstate	Bandwidth	INR
+0.00314774845000001	rg-risklens-tfstate	Storage	INR

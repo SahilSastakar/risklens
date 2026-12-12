@@ -1,0 +1,7 @@
+Container app secrets are Key Vault references. Read 2026-12-12T14:42Z.
+ca-risklens-scorer
+appinsights-conn	https://kv-risklens-8fvp4e.vault.azure.net/secrets/appinsights-conn
+ca-risklens-updater
+appinsights-conn	https://kv-risklens-8fvp4e.vault.azure.net/secrets/appinsights-conn
+eh-listen-conn	https://kv-risklens-8fvp4e.vault.azure.net/secrets/eh-listen-conn
+storage-conn	https://kv-risklens-8fvp4e.vault.azure.net/secrets/storage-conn

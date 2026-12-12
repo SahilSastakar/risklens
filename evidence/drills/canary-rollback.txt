@@ -1,0 +1,7 @@
+Canary release on 2026-12-12. Limits: {"error_rate": 0.01, "degraded_rate": 0.05, "p95_ms": 100.0}. 200 probes per step.
+
+10:06:48 stable revision ca-risklens-scorer--0000019
+10:07:21 new revision ca-risklens-scorer--c70008 with REDIS_HOST=wrong-host
+10:08:52 10% traffic: errors 0.005, degraded 0.995, p95 22.0 ms
+10:09:16 gate failed, rolled back in 23.7s
+10:09:54 stable configuration restored

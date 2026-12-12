@@ -1,0 +1,395 @@
+{
+  "datasets": [
+    {
+      "name": "daily",
+      "displayName": "Daily risk metrics",
+      "queryLines": [
+        "select cast(event_date as string) as day, region, payments, total_amount,\n  round(decline_rate * payments) as declines, step_up_rate * payments as step_ups,\n  degraded_rate * payments as degraded, loss_amount_prevented\nfrom risklens.gold.daily_risk_metrics"
+      ]
+    },
+    {
+      "name": "rates",
+      "displayName": "Rates per day",
+      "queryLines": [
+        "select cast(event_date as string) as day,\n  sum(decline_rate * payments) / sum(payments) as decline_rate,\n  sum(step_up_rate * payments) / sum(payments) as step_up_rate,\n  sum(degraded_rate * payments) / sum(payments) as degraded_rate\nfrom risklens.gold.daily_risk_metrics\ngroup by event_date"
+      ]
+    },
+    {
+      "name": "category",
+      "displayName": "By merchant category",
+      "queryLines": [
+        "select merchant_category, count(*) as payments,\n  sum(if(decision <> 'approve', 1, 0)) as stopped,\n  sum(if(is_confirmed_fraud, 1, 0)) as confirmed_fraud\nfrom risklens.gold.fct_decisions\ngroup by merchant_category"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "overview",
+      "displayName": "RiskLens overview (synthetic data)",
+      "layout": [
+        {
+          "widget": {
+            "name": "payments",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "daily",
+                  "fields": [
+                    {
+                      "name": "payments",
+                      "expression": "SUM(`payments`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "payments",
+                  "displayName": "Payments"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Payments"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "declines",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "daily",
+                  "fields": [
+                    {
+                      "name": "declines",
+                      "expression": "SUM(`declines`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "declines",
+                  "displayName": "Declined"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Declined"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "prevented",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "daily",
+                  "fields": [
+                    {
+                      "name": "prevented",
+                      "expression": "SUM(`loss_amount_prevented`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "prevented",
+                  "displayName": "Fraud amount stopped (AUD)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Fraud amount stopped (AUD)"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "volume",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "daily",
+                  "fields": [
+                    {
+                      "name": "day",
+                      "expression": "`day`"
+                    },
+                    {
+                      "name": "payments",
+                      "expression": "SUM(`payments`)"
+                    },
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "day",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "day"
+                },
+                "y": {
+                  "fieldName": "payments",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "payments"
+                },
+                "color": {
+                  "fieldName": "region",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "region"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Payments per day by region"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "rates",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "rates",
+                  "fields": [
+                    {
+                      "name": "day",
+                      "expression": "`day`"
+                    },
+                    {
+                      "name": "decline_rate",
+                      "expression": "SUM(`decline_rate`)"
+                    },
+                    {
+                      "name": "step_up_rate",
+                      "expression": "SUM(`step_up_rate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "day",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "day"
+                },
+                "y": {
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "fields": [
+                    {
+                      "fieldName": "decline_rate",
+                      "displayName": "decline_rate"
+                    },
+                    {
+                      "fieldName": "step_up_rate",
+                      "displayName": "step_up_rate"
+                    }
+                  ]
+                }
+              },
+              "mark": {
+                "layout": "group"
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Decline and step-up rate per day"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "degraded",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "rates",
+                  "fields": [
+                    {
+                      "name": "day",
+                      "expression": "`day`"
+                    },
+                    {
+                      "name": "degraded_rate",
+                      "expression": "SUM(`degraded_rate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "day",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "day"
+                },
+                "y": {
+                  "fieldName": "degraded_rate",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "degraded_rate"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Share scored in degraded mode"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 9,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "category",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "category",
+                  "fields": [
+                    {
+                      "name": "merchant_category",
+                      "expression": "`merchant_category`"
+                    },
+                    {
+                      "name": "confirmed_fraud",
+                      "expression": "SUM(`confirmed_fraud`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "merchant_category",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "merchant_category"
+                },
+                "y": {
+                  "fieldName": "confirmed_fraud",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "confirmed_fraud"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Confirmed fraud by merchant category"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ]
+    }
+  ]
+}

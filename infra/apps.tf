@@ -15,11 +15,13 @@ resource "azurerm_user_assigned_identity" "updater" {
 
 locals {
   role_assignments = {
-    scorer_pull    = { principal = azurerm_user_assigned_identity.scorer.principal_id, role = "AcrPull", scope = data.azurerm_container_registry.acr.id }
-    updater_pull   = { principal = azurerm_user_assigned_identity.updater.principal_id, role = "AcrPull", scope = data.azurerm_container_registry.acr.id }
-    scorer_send    = { principal = azurerm_user_assigned_identity.scorer.principal_id, role = "Azure Event Hubs Data Sender", scope = azurerm_eventhub.decisions.id }
-    updater_recv   = { principal = azurerm_user_assigned_identity.updater.principal_id, role = "Azure Event Hubs Data Receiver", scope = azurerm_eventhub.decisions.id }
-    updater_checkp = { principal = azurerm_user_assigned_identity.updater.principal_id, role = "Storage Blob Data Contributor", scope = azurerm_storage_container.checkpoints.id }
+    scorer_pull     = { principal = azurerm_user_assigned_identity.scorer.principal_id, role = "AcrPull", scope = data.azurerm_container_registry.acr.id }
+    updater_pull    = { principal = azurerm_user_assigned_identity.updater.principal_id, role = "AcrPull", scope = data.azurerm_container_registry.acr.id }
+    scorer_send     = { principal = azurerm_user_assigned_identity.scorer.principal_id, role = "Azure Event Hubs Data Sender", scope = azurerm_eventhub.decisions.id }
+    updater_recv    = { principal = azurerm_user_assigned_identity.updater.principal_id, role = "Azure Event Hubs Data Receiver", scope = azurerm_eventhub.decisions.id }
+    updater_checkp  = { principal = azurerm_user_assigned_identity.updater.principal_id, role = "Storage Blob Data Contributor", scope = azurerm_storage_container.checkpoints.id }
+    scorer_secrets  = { principal = azurerm_user_assigned_identity.scorer.principal_id, role = "Key Vault Secrets User", scope = azurerm_key_vault.main.id }
+    updater_secrets = { principal = azurerm_user_assigned_identity.updater.principal_id, role = "Key Vault Secrets User", scope = azurerm_key_vault.main.id }
   }
 }
 
@@ -103,8 +105,9 @@ resource "azurerm_container_app" "scorer" {
   }
 
   secret {
-    name  = "appinsights-conn"
-    value = azurerm_application_insights.ai.connection_string
+    name                = "appinsights-conn"
+    key_vault_secret_id = azurerm_key_vault_secret.appinsights_conn.versionless_id
+    identity            = azurerm_user_assigned_identity.scorer.id
   }
 
   template {
@@ -193,16 +196,19 @@ resource "azurerm_container_app" "updater" {
   }
 
   secret {
-    name  = "appinsights-conn"
-    value = azurerm_application_insights.ai.connection_string
+    name                = "appinsights-conn"
+    key_vault_secret_id = azurerm_key_vault_secret.appinsights_conn.versionless_id
+    identity            = azurerm_user_assigned_identity.updater.id
   }
   secret {
-    name  = "eh-listen-conn"
-    value = azurerm_eventhub_authorization_rule.listen.primary_connection_string
+    name                = "eh-listen-conn"
+    key_vault_secret_id = azurerm_key_vault_secret.eh_listen_conn.versionless_id
+    identity            = azurerm_user_assigned_identity.updater.id
   }
   secret {
-    name  = "storage-conn"
-    value = azurerm_storage_account.lake.primary_connection_string
+    name                = "storage-conn"
+    key_vault_secret_id = azurerm_key_vault_secret.storage_conn.versionless_id
+    identity            = azurerm_user_assigned_identity.updater.id
   }
 
   template {

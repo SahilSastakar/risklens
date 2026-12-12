@@ -1,0 +1,18 @@
+Row filter by region on the gold tables. Synthetic data.
+Run 2026-12-12T14:50Z.
+
+Access '*' (all regions):
+  AU-ACT 2153
+  AU-NSW 33405
+  AU-NT 1051
+  AU-QLD 21358
+  AU-SA 7541
+  AU-TAS 2088
+  AU-VIC 28145
+  AU-WA 10479
+
+Same user limited to AU-VIC, same query:
+  AU-VIC 28145
+
+Restored to '*':
+  8 regions visible

@@ -1,0 +1,8 @@
+Canary release on 2026-12-12. Limits: {"error_rate": 0.01, "degraded_rate": 0.05, "p95_ms": 100.0}. 200 probes per step.
+
+10:11:54 stable revision ca-risklens-scorer--c70008r
+10:12:32 new revision ca-risklens-scorer--c70314 with LOG_LEVEL=INFO
+10:14:08 10% traffic: errors 0.000, degraded 0.000, p95 6.5 ms
+10:15:13 50% traffic: errors 0.000, degraded 0.000, p95 7.8 ms
+10:16:20 100% traffic: errors 0.000, degraded 0.000, p95 7.6 ms
+10:16:36 promoted

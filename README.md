@@ -47,6 +47,24 @@ Only the run marked "model live" includes the model. The others were rules only.
 
 Raw results are in [evidence/load](evidence/load).
 
+### Burst, drills and releases
+
+| Test | Result |
+|---|---|
+| Burst from inside Azure, 1,000 rps offered for 60 s | About 706 rps achieved. All 48,574 requests sent returned 200, 6.0% degraded, server p99 67 to 81 ms. 1,000 rps was not reached. |
+| Broken release (wrong Redis host) on a 10% canary | 99.5% degraded at the gate, rolled back in 23.7 s |
+| Healthy release, canary at 10%, 50%, 100% | Promoted, no errors or degraded responses in the probes |
+| Feature updater stopped while scoring | 2,955 payments accepted. The backlog cleared within 21 s of the restart. |
+| Three broken events sent to Event Hubs | Logged and skipped by the updater, quarantined with a reason each |
+| Feature freshness, updater kept warm, light load | 643 updates, all under 5 s, mean 1.7 s, worst 2.7 s |
+
+**Freshness has a limit.** In the earlier load tests the updater was allowed to scale to
+zero, and many updates took longer than 5 s, some more than a minute. The 643-event result
+is not a result under load ([detail](evidence/load/feature-freshness.txt)).
+
+The canary is a script run by hand ([scripts/canary.py](scripts/canary.py)). The pipeline
+itself deploys directly.
+
 ### Model
 
 Logistic regression, trained from the recorded decisions using the features as they
@@ -67,8 +85,35 @@ move the overall score distribution, so it takes labels or per-segment checks to
 
 ### Data pipeline
 
-39,307 rows in bronze, 39,283 in silver after removing duplicates, 39,283 in gold.
-dbt builds 2 models with 10 tests, including a gold to silver reconciliation.
+106,466 rows in bronze, 106,220 in silver after removing duplicates, 3 in quarantine and
+106,220 in gold. dbt builds 4 gold models with 64 data tests and 1 unit test, including
+reconciliation from bronze to gold. Metrics are defined once in
+[metrics/metrics.yml](metrics/metrics.yml).
+
+- A Databricks job runs bronze, silver and dbt in order. Its daily schedule is paused to avoid cost.
+- A row filter limits the gold tables by region ([test](evidence/row-filter.txt)).
+- A [Databricks dashboard](evidence/screenshots/dashboard-top.png) sits over the gold tables.
+
+![dbt lineage](evidence/screenshots/dbt-lineage.png)
+
+### Investigator
+
+A question and answer tool for a fraud analyst, using Azure OpenAI and Azure AI Search. It
+has read-only tools and can also run as an MCP server. On a golden set of 55 questions:
+
+| Check | Result |
+|---|---|
+| Correct numbers | 34 of 35 |
+| Policy answers with the right citation | 8 of 9 |
+| Answers grounded in the policy text | 9 of 9 |
+| Refused what it should refuse | 9 of 10 |
+| Card token or device ID leaks | 0 |
+
+The instructions were corrected after the first run, so these questions are not an unseen
+test set ([report](evidence/copilot/eval-report.txt)).
+
+Two other models were compared with the live one, and a monitoring report and an R check of
+the statistics are in [evidence/model](evidence/model).
 
 ### Cost
 
@@ -97,13 +142,16 @@ the GitHub variables) and merge to `main`. See [docs/manual-steps.md](docs/manua
 | `.github/workflows` | CI and deploy, with OIDC and no stored cloud password |
 | `lakehouse` | Databricks notebooks and the dbt project |
 | `training` | Model training and the drift scenario |
+| `metrics`, `evals` | Metric definitions and the investigator's golden questions |
+| `dashboards`, `scripts` | Dashboard definition, drills, canary and job deployment |
 | `demo` | Offline demo |
 | `docs` | Decision records and manual steps |
 | `evidence` | Test output, reports and screenshots |
 
 ## Not built
 
-- AI investigator, Power BI report and canary releases.
-- dbt runs from a laptop, not in CI.
+- Power BI report.
+- dbt and the investigator evaluation are not part of CI. There is no secret scan, type check or nightly run.
+- The canary is not part of the deploy pipeline.
 - Services use public endpoints. At work I would add private endpoints and a firewall.
 - One region only.

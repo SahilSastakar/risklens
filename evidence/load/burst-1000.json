@@ -1,0 +1,168 @@
+{
+  "note": "Synthetic data. 4 load generator replicas inside Azure, 250 rps each, 60 s. 1,000 rps was offered but not reached.",
+  "offered_rps": 1000.0,
+  "achieved_rps_sum": 706.1,
+  "sent": 48574,
+  "client_dropped": 11426,
+  "non_200": 0,
+  "degraded_responses": 2936,
+  "degraded_share": 0.0604,
+  "server_p99_ms_range": [
+    67.44,
+    80.55
+  ],
+  "client_p99_ms_range": [
+    12369.8,
+    14967.33
+  ],
+  "replicas": [
+    {
+      "run_at": "2026-12-12T09:54:53.983777+00:00",
+      "git_sha": "unknown",
+      "url": "https://ca-risklens-scorer.orangewater-dcb8a674.australiaeast.azurecontainerapps.io/v1/score",
+      "target_rps": 250.0,
+      "duration_s": 60.0,
+      "achieved_rps": 174.6,
+      "sent": 11999,
+      "client_dropped": 3001,
+      "error_rate": 0.0,
+      "statuses": {
+        "200": 11999
+      },
+      "decisions": {
+        "approve": 11484,
+        "step_up": 237,
+        "decline": 278
+      },
+      "degraded_responses": 752,
+      "client_latency_ms": {
+        "count": 11999,
+        "mean": 2688.13,
+        "p50": 1708.24,
+        "p95": 8961.18,
+        "p99": 13660.67,
+        "max": 26138.01
+      },
+      "server_latency_ms": {
+        "count": 11999,
+        "mean": 6.76,
+        "p50": 4.42,
+        "p95": 14.43,
+        "p99": 67.44,
+        "max": 199.11
+      },
+      "note": "Synthetic data. Client latency includes the network path from the load generator."
+    },
+    {
+      "run_at": "2026-12-12T09:54:54.210107+00:00",
+      "git_sha": "unknown",
+      "url": "https://ca-risklens-scorer.orangewater-dcb8a674.australiaeast.azurecontainerapps.io/v1/score",
+      "target_rps": 250.0,
+      "duration_s": 60.0,
+      "achieved_rps": 156.6,
+      "sent": 10772,
+      "client_dropped": 4228,
+      "error_rate": 0.0,
+      "statuses": {
+        "200": 10772
+      },
+      "decisions": {
+        "approve": 10440,
+        "step_up": 167,
+        "decline": 165
+      },
+      "degraded_responses": 726,
+      "client_latency_ms": {
+        "count": 10772,
+        "mean": 3004.76,
+        "p50": 1900.45,
+        "p95": 9874.45,
+        "p99": 14967.33,
+        "max": 32871.14
+      },
+      "server_latency_ms": {
+        "count": 10772,
+        "mean": 6.85,
+        "p50": 4.48,
+        "p95": 16.94,
+        "p99": 70.05,
+        "max": 167.05
+      },
+      "note": "Synthetic data. Client latency includes the network path from the load generator."
+    },
+    {
+      "run_at": "2026-12-12T09:54:57.925900+00:00",
+      "git_sha": "unknown",
+      "url": "https://ca-risklens-scorer.orangewater-dcb8a674.australiaeast.azurecontainerapps.io/v1/score",
+      "target_rps": 250.0,
+      "duration_s": 60.0,
+      "achieved_rps": 185.7,
+      "sent": 12894,
+      "client_dropped": 2106,
+      "error_rate": 0.0,
+      "statuses": {
+        "200": 12894
+      },
+      "decisions": {
+        "approve": 12231,
+        "step_up": 281,
+        "decline": 382
+      },
+      "degraded_responses": 537,
+      "client_latency_ms": {
+        "count": 12894,
+        "mean": 2490.68,
+        "p50": 1536.72,
+        "p95": 8456.16,
+        "p99": 13366.56,
+        "max": 25595.43
+      },
+      "server_latency_ms": {
+        "count": 12894,
+        "mean": 6.81,
+        "p50": 4.45,
+        "p95": 11.4,
+        "p99": 75.7,
+        "max": 207.25
+      },
+      "note": "Synthetic data. Client latency includes the network path from the load generator."
+    },
+    {
+      "run_at": "2026-12-12T09:54:58.551790+00:00",
+      "git_sha": "unknown",
+      "url": "https://ca-risklens-scorer.orangewater-dcb8a674.australiaeast.azurecontainerapps.io/v1/score",
+      "target_rps": 250.0,
+      "duration_s": 60.0,
+      "achieved_rps": 189.2,
+      "sent": 12909,
+      "client_dropped": 2091,
+      "error_rate": 0.0,
+      "statuses": {
+        "200": 12909
+      },
+      "decisions": {
+        "approve": 12232,
+        "step_up": 285,
+        "decline": 392
+      },
+      "degraded_responses": 921,
+      "client_latency_ms": {
+        "count": 12909,
+        "mean": 2435.4,
+        "p50": 1479.86,
+        "p95": 8261.07,
+        "p99": 12369.8,
+        "max": 27991.43
+      },
+      "server_latency_ms": {
+        "count": 12909,
+        "mean": 6.92,
+        "p50": 4.38,
+        "p95": 12.22,
+        "p99": 80.55,
+        "max": 207.97
+      },
+      "note": "Synthetic data. Client latency includes the network path from the load generator."
+    }
+  ]
+}

@@ -90,6 +90,7 @@ gh variable set AZURE_SUBSCRIPTION_ID --repo "$REPO" --body "$SUB_ID"
 gh variable set TF_STATE_RG --repo "$REPO" --body "$STATE_RG"
 gh variable set TF_STATE_SA --repo "$REPO" --body "$STATE_SA"
 gh variable set ACR_NAME --repo "$REPO" --body "$ACR"
+gh variable set PIPELINE_OBJECT_ID --repo "$REPO" --body "$SP_OID"
 if [[ -n "${ALERT_EMAIL:-}" ]]; then
   gh secret set ALERT_EMAIL --repo "$REPO" --body "$ALERT_EMAIL"
 fi

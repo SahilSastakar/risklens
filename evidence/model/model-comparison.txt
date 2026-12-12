@@ -1,0 +1,32 @@
+Model comparison on the same time split (synthetic data)
+run at: 2026-12-12T09:48:51+00:00
+train 24908 rows (126 fraud), test 10675 rows (78 fraud)
+
+deployed   PR-AUC 0.514 (95% 0.414 to 0.637)  Gini 0.896  KS 0.843  Brier 0.00486  recall@1% 0.64  precision@1% 0.47
+champion   PR-AUC 0.943 (95% 0.891 to 0.984)  Gini 0.999  KS 0.997  Brier 0.00170  recall@1% 0.99  precision@1% 0.73
+scorecard  PR-AUC 0.837 (95% 0.753 to 0.918)  Gini 0.998  KS 0.996  Brier 0.00222  recall@1% 0.95  precision@1% 0.70
+
+champion ONNX vs LightGBM, largest score difference: 0.000000
+
+replay gate (recall@1% not below 0.64, score PSI not red):
+  champion: recall 0.99, PSI 0.0002 -> PASS
+  scorecard: recall 0.95, PSI 0.0068 -> PASS
+
+thresholds from a cost matrix (missed fraud = its amount, genuine step up = 5 AUD), chosen on train, costed on test:
+  deployed: threshold 0.04, missed fraud 11,422 AUD, genuine payments stepped up 167
+  champion: threshold 0.08, missed fraud 124 AUD, genuine payments stepped up 29
+  scorecard: threshold 0.10, missed fraud 1,004 AUD, genuine payments stepped up 37
+
+champion, mean absolute SHAP value per feature:
+  is_online: 0.302
+  log_amount: 0.186
+  first_seen_device: 0.080
+  country_mismatch: 0.077
+  high_risk_category: 0.057
+  log_amount_over_avg: 0.036
+  attempts_1m: 0.030
+  attempts_5m: 0.001
+  attempts_60m: 0.000
+  distinct_merchants_device_60m: 0.000
+  impossible_travel: 0.000
+  is_first_time_merchant: 0.000
