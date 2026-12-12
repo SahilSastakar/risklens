@@ -1,0 +1,5 @@
+Drift scenario (offline simulation, synthetic data)
+model: logreg-20261212, 20000 events per stream, frozen bins from the baseline
+
+no drift: score PSI 0.0005 (green)
+new pattern: score PSI 0.0010 (green), wallet_mule events caught 0 of 71
