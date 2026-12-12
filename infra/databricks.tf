@@ -4,7 +4,7 @@ resource "azurerm_databricks_workspace" "main" {
   name                        = "dbw-risklens-${local.suffix}"
   resource_group_name         = local.rg
   location                    = local.location
-  sku                         = "premium" # "trial" is refused on free-trial subscriptions; Unity Catalog needs premium
+  sku                         = "premium"
   managed_resource_group_name = "rg-risklens-dbw-managed"
 
   custom_parameters {
