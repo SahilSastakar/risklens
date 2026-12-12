@@ -1,5 +1,5 @@
 RiskLens model report (synthetic data, so these describe the model, not real fraud)
-run at: 2026-12-12T08:17:47+00:00
+run at: 2026-12-12T08:22:43+00:00
 version: logreg-20261212
 ledger rows: 39283, used: 35583 (labelled and not degraded)
 split by time: train 24908 rows (126 fraud), test 10675 rows (78 fraud)

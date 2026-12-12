@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiskLens demo</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#17202a; --muted:#5f6b7a; --line:#dde2e8; --accent:#1f5fbf;
+          --ok:#1b7f4b; --warn:#a86400; --bad:#b3261e; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12161c; --card:#1a2029; --ink:#e8ecf1; --muted:#9aa6b5; --line:#2c3542; --accent:#6ea8ff;
+            --ok:#4cc38a; --warn:#e7a23c; --bad:#ff7a70; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, sans-serif; }
+  header, main { max-width:1100px; margin:0 auto; padding:0 20px; }
+  header { padding-top:22px; }
+  h1 { margin:0; font-size:26px; }
+  h2 { font-size:17px; margin:0 0 10px; }
+  .muted { color:var(--muted); }
+  nav { display:flex; gap:6px; margin:16px 0; flex-wrap:wrap; }
+  button, select, input { font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line);
+                          border-radius:8px; padding:7px 12px; }
+  button { cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  nav button[aria-selected="true"], button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:14px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  label.field { display:flex; flex-direction:column; font-size:12px; color:var(--muted); gap:3px; }
+  .verdict { font-size:30px; font-weight:700; text-transform:uppercase; }
+  .approve { color:var(--ok); } .step_up { color:var(--warn); } .decline { color:var(--bad); }
+  .scroll { overflow:auto; max-height:420px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { color:var(--muted); font-weight:500; position:sticky; top:0; background:var(--card); }
+  pre { white-space:pre-wrap; font-size:12.5px; margin:0; }
+  .flow { display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; }
+  .node { border:1px solid var(--line); border-radius:10px; padding:10px 12px; min-width:150px; flex:1; }
+  .node b { display:block; }
+  .node span { font-size:12.5px; color:var(--muted); }
+  .arrow { align-self:center; color:var(--muted); }
+  section[hidden] { display:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>RiskLens</h1>
+  <div class="muted">Real-time payment risk decisions on Azure. All data is synthetic. This page runs offline.</div>
+  <nav role="tablist">
+    <button data-tab="try" aria-selected="true">Try a payment</button>
+    <button data-tab="replay">Recorded decisions</button>
+    <button data-tab="results">Measured results</button>
+    <button data-tab="arch">Architecture</button>
+  </nav>
+</header>
+<main>
+  <section id="try">
+    <div class="card">
+      <h2>Scenarios</h2>
+      <div class="row">
+        <button data-scenario="normal">Normal payment</button>
+        <button data-scenario="testing">Card testing burst</button>
+        <button data-scenario="takeover">Account takeover</button>
+        <button data-scenario="travel">Impossible travel</button>
+        <label class="row"><input type="checkbox" id="redisDown"> Stop the feature store (Redis)</label>
+        <button id="reset">Reset card history</button>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h2>Or build one</h2>
+        <div class="row">
+          <label class="field">Amount (AUD)<input id="amount" type="number" value="45" min="0.5" step="0.5"></label>
+          <label class="field">Category<select id="category">
+            <option>grocery</option><option>fuel</option><option>dining</option><option>travel</option>
+            <option>electronics</option><option>gift_cards</option><option>crypto</option></select></label>
+          <label class="field">Channel<select id="channel">
+            <option>card_present</option><option>online</option><option>wallet</option></select></label>
+          <label class="field">IP country<select id="country">
+            <option>AU</option><option>NZ</option><option>US</option><option>RO</option><option>NG</option></select></label>
+          <label class="field">Device<select id="device">
+            <option value="known">usual phone</option><option value="new">never seen</option></select></label>
+          <button class="primary" id="send">Score payment</button>
+        </div>
+      </div>
+      <div class="card" aria-live="polite">
+        <div id="verdict" class="verdict muted">No payment yet</div>
+        <div id="detail" class="muted">Send a payment to see the score, the rules and the features.</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>This card's payments</h2>
+      <div class="scroll"><table id="history"></table></div>
+    </div>
+  </section>
+
+  <section id="replay" hidden>
+    <div class="card">
+      <div class="row">
+        <button class="primary" id="play">Play</button>
+        <select id="filter">
+          <option value="all">All sampled decisions</option>
+          <option value="flagged">Step up or decline</option>
+          <option value="fraud">Labelled fraud</option>
+          <option value="degraded">Degraded mode</option>
+        </select>
+        <span id="counts" class="muted"></span>
+      </div>
+      <p class="muted">Decisions recorded by the deployed API, rules only. The model column is scored afterwards,
+        because the model was trained from these records. The sample holds more fraud than real traffic.</p>
+      <div class="scroll"><table id="feed"></table></div>
+    </div>
+  </section>
+
+  <section id="results" hidden>
+    <div class="card"><h2>Load tests and failure drill</h2><div class="scroll"><table id="runs"></table></div>
+      <p class="muted">Server time is inside the API. Client time includes the network from India to Australia East.</p></div>
+    <div class="grid" id="reports"></div>
+  </section>
+
+  <section id="arch" hidden>
+    <div class="card"><h2>Decision path</h2><div class="flow">
+      <div class="node"><b>Load generator</b><span>Open loop, synthetic payments</span></div><div class="arrow">&#8594;</div>
+      <div class="node"><b>Scoring API</b><span>FastAPI on Container Apps. Rules and ONNX model</span></div><div class="arrow">&#8596;</div>
+      <div class="node"><b>Redis</b><span>Velocity, device and location features</span></div>
+    </div></div>
+    <div class="card"><h2>Stream and lake</h2><div class="flow">
+      <div class="node"><b>Event Hubs</b><span>32 partitions, keyed by account</span></div><div class="arrow">&#8594;</div>
+      <div class="node"><b>Feature updater</b><span>Idempotent writes back to Redis</span></div>
+    </div><br><div class="flow">
+      <div class="node"><b>Bronze</b><span>Raw events, Databricks stream</span></div><div class="arrow">&#8594;</div>
+      <div class="node"><b>Silver</b><span>Deduplicated, checked, quarantine</span></div><div class="arrow">&#8594;</div>
+      <div class="node"><b>Gold</b><span>dbt models and tests</span></div>
+    </div></div>
+    <div class="card"><h2>Delivery</h2><div class="flow">
+      <div class="node"><b>Pull request</b><span>Lint, tests, image scan, Terraform plan</span></div><div class="arrow">&#8594;</div>
+      <div class="node"><b>Merge</b><span>GitHub Actions, OIDC, Terraform apply</span></div><div class="arrow">&#8594;</div>
+      <div class="node"><b>Smoke test</b><span>Calls the live API</span></div>
+    </div></div>
+  </section>
+</main>
+
+<script src="data.js"></script>
+<script src="scoring.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const table = (head, rows) =>
+    `<tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>` +
+    rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("");
+  const badge = (d) => `<b class="${d}">${d.replace("_", " ")}</b>`;
+
+  document.querySelectorAll("nav button").forEach((button) => button.addEventListener("click", () => {
+    document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-selected", b === button));
+    document.querySelectorAll("main section").forEach((s) => (s.hidden = s.id !== button.dataset.tab));
+  }));
+
+  // ---- simulator -------------------------------------------------------------
+  let state, clock, log, merchant;
+
+  function reset() {
+    state = Scorer.emptyState();
+    clock = 100000;
+    log = [];
+    merchant = 0;
+    // Some ordinary history, one payment a day, so the card has an average.
+    [38, 52, 41, 47, 35].forEach((amount, i) => Scorer.remember(state, {
+      ts: clock - (5 - i) * 86400, amount, device_id: "usual", merchant_id: "m_" + i, ip_country: "AU" }));
+    $("verdict").className = "verdict muted";
+    $("verdict").textContent = "No payment yet";
+    $("detail").textContent = "Send a payment to see the score, the rules and the features.";
+    $("history").innerHTML = "";
+  }
+
+  function pay(p, gapSeconds) {
+    clock += gapSeconds;
+    const t = { ts: clock, amount: 45, merchant_category: "grocery", channel: "card_present", ip_country: "AU",
+                home_country: "AU", device_id: "usual", merchant_id: "m_" + (merchant++ % 5),
+                is_first_time_merchant: false, ...p };
+    const degraded = $("redisDown").checked;
+    const result = Scorer.decide(DATA.model, t, Scorer.features(state, t), degraded);
+    Scorer.remember(state, t);
+    log.unshift([log.length + 1, "$" + t.amount.toFixed(2), t.merchant_category, t.channel, t.ip_country,
+      badge(result.decision), result.score === null ? "rules only" : result.score.toFixed(3),
+      result.reasons.map((r) => r.code).join(", ")]);
+    $("verdict").className = "verdict " + result.decision;
+    $("verdict").textContent = result.decision.replace("_", " ") + (degraded ? " (degraded)" : "");
+    const f = result.features;
+    $("detail").innerHTML =
+      `<div>Model score: <b>${result.score === null ? "not used" : result.score.toFixed(3)}</b></div>` +
+      `<div>${result.reasons.map((r) => esc(r.text)).join("<br>") || "No rule fired."}</div>` +
+      `<p class="muted">Payments in last minute: ${f.attempts_1m}. In 5 minutes: ${f.attempts_5m}. ` +
+      `Amount vs average: ${f.amount_over_avg.toFixed(1)}x. New device: ${f.first_seen_device ? "yes" : "no"}. ` +
+      `Impossible travel: ${f.impossible_travel ? "yes" : "no"}.</p>`;
+    $("history").innerHTML = table(["#", "Amount", "Category", "Channel", "IP", "Decision", "Score", "Reasons"], log);
+  }
+
+  const scenarios = {
+    normal: () => pay({ amount: 42.5 }, 3600),
+    testing: () => {
+      for (let i = 0; i < 10; i++) {
+        pay({ amount: 1.2 + i / 10, channel: "online", device_id: "script", is_first_time_merchant: true }, i ? 4 : 3600);
+      }
+    },
+    takeover: () => pay({ amount: 640, merchant_category: "gift_cards", channel: "online", ip_country: "RO",
+                          device_id: "unknown", is_first_time_merchant: true }, 7200),
+    travel: () => { pay({ amount: 40 }, 3600); pay({ amount: 210, ip_country: "US", is_first_time_merchant: true }, 600); },
+  };
+  document.querySelectorAll("[data-scenario]").forEach((b) =>
+    b.addEventListener("click", () => scenarios[b.dataset.scenario]()));
+  $("reset").addEventListener("click", reset);
+  $("send").addEventListener("click", () => pay({
+    amount: Math.max(0.5, Number($("amount").value) || 0.5), merchant_category: $("category").value,
+    channel: $("channel").value, ip_country: $("country").value,
+    device_id: $("device").value === "known" ? "usual" : "unknown" + merchant }, 30));
+  reset();
+
+  // ---- replay ----------------------------------------------------------------
+  let timer = null, shown = 0;
+  const filters = {
+    all: () => true, flagged: (d) => d.decision !== "approve", fraud: (d) => d.fraud, degraded: (d) => d.degraded };
+
+  function drawFeed() {
+    const rows = DATA.decisions.filter(filters[$("filter").value]);
+    const part = rows.slice(0, shown || rows.length);
+    const count = (k) => part.filter((d) => d.decision === k).length;
+    $("counts").textContent = `${part.length} shown: ${count("approve")} approve, ${count("step_up")} step up, ` +
+      `${count("decline")} decline, ${part.filter((d) => d.fraud).length} labelled fraud`;
+    $("feed").innerHTML = table(
+      ["Time (UTC)", "Account", "Amount", "Category", "Channel", "Decision", "Rules", "ms", "Model (offline)", "Label"],
+      part.slice().reverse().map((d) => [d.time, d.account, "$" + d.amount.toFixed(2), d.category, d.channel,
+        badge(d.decision) + (d.degraded ? " (degraded)" : ""), esc(d.rules.join(", ")), d.latency,
+        d.offline_score === null ? "-" : d.offline_score.toFixed(3), d.fraud ? '<b class="decline">fraud</b>' : "ok"]));
+  }
+  function stop() { clearInterval(timer); timer = null; $("play").textContent = "Play"; }
+  $("play").addEventListener("click", () => {
+    if (timer) return stop();
+    const total = DATA.decisions.filter(filters[$("filter").value]).length;
+    shown = shown && shown < total ? shown : 1;
+    $("play").textContent = "Pause";
+    timer = setInterval(() => { drawFeed(); if (++shown > total) { shown = 0; stop(); drawFeed(); } }, 250);
+  });
+  $("filter").addEventListener("change", () => { stop(); shown = 0; drawFeed(); });
+  drawFeed();
+
+  // ---- results ---------------------------------------------------------------
+  $("runs").innerHTML = table(
+    ["Run", "Requests", "Error rate", "Degraded", "Server p50 ms", "Server p99 ms", "Client p99 ms"],
+    DATA.runs.map((r) => [r.name, r.sent.toLocaleString(), (r.errors * 100).toFixed(1) + "%",
+      r.degraded.toLocaleString(), r.p50, r.p99, r.client_p99]));
+  $("reports").innerHTML = Object.entries(DATA.reports).map(([name, body]) =>
+    `<div class="card"><h2>${esc(name)}</h2><pre>${esc(body)}</pre></div>`).join("");
+</script>
+</body>
+</html>
