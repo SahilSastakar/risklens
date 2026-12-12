@@ -65,6 +65,7 @@ jobs:
       ARM_USE_OIDC: "true"
       TF_VAR_acr_name: ${{ vars.ACR_NAME }}
       TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
+      TF_VAR_developer_object_id: ${{ vars.DEVELOPER_OBJECT_ID }}
       TF_VAR_image_tag: ${{ github.sha }}
       TF_VAR_eventhub_capacity: ${{ inputs.eventhub_capacity || '1' }}
       TF_VAR_scorer_min_replicas: ${{ inputs.scorer_min_replicas || '0' }}

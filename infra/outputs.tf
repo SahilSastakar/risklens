@@ -21,3 +21,15 @@ output "log_analytics_workspace_id" {
 output "databricks_workspace_url" {
   value = "https://${azurerm_databricks_workspace.main.workspace_url}"
 }
+
+output "openai_endpoint" {
+  value = azurerm_cognitive_account.openai.endpoint
+}
+
+output "search_endpoint" {
+  value = "https://${azurerm_search_service.main.name}.search.windows.net"
+}
+
+output "key_vault_name" {
+  value = azurerm_key_vault.main.name
+}
