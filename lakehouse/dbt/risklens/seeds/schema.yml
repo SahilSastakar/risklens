@@ -1,0 +1,20 @@
+version: 2
+
+seeds:
+  - name: chargebacks
+    description: Payments later confirmed as fraud. One row per transaction. Synthetic.
+    config:
+      column_types:
+        transaction_id: string
+        confirmed_at: string
+    columns:
+      - name: transaction_id
+        description: The payment that was charged back.
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments: {to: "source('silver', 'decisions')", field: transaction_id}
+      - name: confirmed_at
+        description: When the chargeback arrived.
+        data_tests: [not_null]

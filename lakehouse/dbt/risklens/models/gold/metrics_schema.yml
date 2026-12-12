@@ -1,0 +1,74 @@
+# Generated from metrics/metrics.yml by scripts/gen_metrics.py. Do not edit.
+version: 2
+models:
+- name: daily_risk_metrics
+  description: Governed risk metrics. One row per event_date and region.
+  config:
+    contract:
+      enforced: true
+  columns:
+  - name: event_date
+    data_type: date
+    description: Date of payment, UTC.
+    data_tests:
+    - not_null
+  - name: region
+    data_type: string
+    description: Australian region.
+    data_tests:
+    - not_null
+  - name: payments
+    data_type: bigint
+    description: Number of payments decided.
+    data_tests:
+    - not_null
+  - name: total_amount
+    data_type: double
+    description: Total value of payments in AUD.
+    data_tests:
+    - not_null
+  - name: approval_rate
+    data_type: double
+    description: Share of payments approved, from 0 to 1.
+    data_tests:
+    - not_null
+  - name: step_up_rate
+    data_type: double
+    description: Share of payments sent for another check.
+    data_tests:
+    - not_null
+  - name: decline_rate
+    data_type: double
+    description: Share of payments declined.
+    data_tests:
+    - not_null
+  - name: fraud_rate
+    data_type: double
+    description: Share of payments later confirmed as fraud, by event date.
+    data_tests:
+    - not_null
+  - name: false_positive_rate
+    data_type: double
+    description: Share of genuine payments that were stepped up or declined.
+    data_tests:
+    - not_null
+  - name: review_queue_size
+    data_type: bigint
+    description: Payments waiting for another check.
+    data_tests:
+    - not_null
+  - name: degraded_rate
+    data_type: double
+    description: Share of decisions made with rules only because features were unavailable.
+    data_tests:
+    - not_null
+  - name: avg_latency_ms
+    data_type: double
+    description: Average time to decide, inside the API.
+    data_tests:
+    - not_null
+  - name: loss_amount_prevented
+    data_type: double
+    description: Value of confirmed fraud that was stepped up or declined (synthetic).
+    data_tests:
+    - not_null
