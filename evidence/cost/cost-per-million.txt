@@ -1,0 +1,12 @@
+Estimated cost per 1 million decisions at 100 requests per second (INR)
+List prices, before free grants. Lake, registry, logs and network are not included.
+
+scorer                               200
+updater                              160
+redis                                 20
+HTTP requests                         37
+Event Hubs throughput units           23
+Event Hubs ingress events              3
+total                                443
+
+The feature updater ran at its maximum of 8 replicas. That is the first thing to tune.

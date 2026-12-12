@@ -111,7 +111,19 @@ def main() -> None:
     version = f"logreg-{datetime.now(UTC):%Y%m%d}"
     (ROOT / "models" / "model.onnx").write_bytes(onnx_model.SerializeToString())
     (ROOT / "models" / "model.json").write_text(
-        json.dumps({"version": version, "features": list(FEATURE_ORDER)}, indent=2) + "\n"
+        json.dumps(
+            {
+                "version": version,
+                "features": list(FEATURE_ORDER),
+                # Also used by the browser demo.
+                "mean": pipeline.named_steps["scale"].mean_.tolist(),
+                "scale": pipeline.named_steps["scale"].scale_.tolist(),
+                "coef": pipeline.named_steps["lr"].coef_[0].tolist(),
+                "intercept": float(pipeline.named_steps["lr"].intercept_[0]),
+            },
+            indent=2,
+        )
+        + "\n"
     )
 
     train_scores = pipeline.predict_proba(x_train)[:, 1]
