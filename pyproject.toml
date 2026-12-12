@@ -37,6 +37,8 @@ dev = [
     "ruff>=0.5",
 ]
 train = [
+    "lightgbm>=4.5",
+    "onnxmltools>=1.13",
     "pandas>=2.2",
     "pyarrow>=16",
     "pyyaml>=6.0.4",
