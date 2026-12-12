@@ -18,8 +18,12 @@ on, and what to do when each one fires. Set `API` to the scorer URL first.
 1. `curl $API/ready` and read `publisher`. Rising `failed` or `dropped` points at Event Hubs.
 2. Check the throughput units, and raise `eventhub_capacity` if requests are throttled.
 3. If the publisher is healthy, check the replicas and logs of `ca-risklens-updater`.
+   It scales to zero when idle, so the first updates after a quiet period are slow.
 4. Replayed events are safe: the updater and the silver merge both ignore duplicates.
 
 ## Roll back a bad release
 Revert the merge commit and push. The deploy workflow applies the earlier version.
-This takes one full pipeline run. There is no canary release.
+This takes one full pipeline run.
+
+To release a change gradually, run `python scripts/canary.py --env NAME=VALUE`. It shifts
+10, 50 and 100 percent of traffic and rolls back if errors, degraded responses or p95 are too high.
