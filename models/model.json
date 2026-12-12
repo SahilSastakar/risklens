@@ -1,0 +1,17 @@
+{
+  "version": "logreg-20261212",
+  "features": [
+    "attempts_1m",
+    "attempts_5m",
+    "attempts_60m",
+    "distinct_merchants_device_60m",
+    "log_amount_over_avg",
+    "first_seen_device",
+    "country_mismatch",
+    "impossible_travel",
+    "log_amount",
+    "is_online",
+    "high_risk_category",
+    "is_first_time_merchant"
+  ]
+}

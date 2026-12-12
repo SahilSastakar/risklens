@@ -1,0 +1,32 @@
+RiskLens model report (synthetic data, so these describe the model, not real fraud)
+run at: 2026-12-12T08:17:47+00:00
+version: logreg-20261212
+ledger rows: 39283, used: 35583 (labelled and not degraded)
+split by time: train 24908 rows (126 fraud), test 10675 rows (78 fraud)
+
+PR-AUC: 0.514 (fraud base rate 0.0073)
+ROC-AUC: 0.948   Gini: 0.896
+KS: 0.843
+review top 1 percent: recall 0.64, precision 0.47
+
+at step_up threshold 0.3:
+  model alone: flagged 54, fraud caught 34 of 78 (recall 0.44, precision 0.63)
+  rules alone: flagged 278, fraud caught 23 of 78 (recall 0.29, precision 0.08)
+  rules or model: flagged 297, fraud caught 36 of 78 (recall 0.46, precision 0.12)
+
+score PSI, train window vs test window: 0.0009 (green)
+ONNX vs scikit-learn, largest score difference: 0.000000
+
+coefficients on standardised features:
+  is_online: +1.327
+  log_amount: -1.110
+  first_seen_device: +0.893
+  distinct_merchants_device_60m: -0.806
+  attempts_1m: +0.533
+  log_amount_over_avg: +0.490
+  high_risk_category: +0.486
+  country_mismatch: +0.376
+  impossible_travel: +0.195
+  attempts_5m: +0.121
+  attempts_60m: +0.121
+  is_first_time_merchant: -0.080

@@ -12,6 +12,7 @@ from risklens.feature_updater.updater import FeatureUpdater
 from risklens.scoring_api import rules
 from risklens.scoring_api.features import CircuitBreaker
 from risklens.scoring_api.main import build_state, create_app
+from risklens.scoring_api.model import Model, feature_vector
 from risklens.scoring_api.publisher import NullPublisher
 from risklens.scoring_api.settings import Settings
 
@@ -178,3 +179,15 @@ async def test_updater_is_idempotent(redis):
     assert await updater.apply([ev, ev]) == 0  # replays change nothing
     assert await redis.zcard(f"vel:{txn.card_token}") == 1
     assert float(await redis.hget(f"amt:{txn.card_token}", "count")) == 1
+
+
+# ---- model --------------------------------------------------------------------
+def test_shipped_model_ranks_card_testing_above_a_normal_payment():
+    model = Model("models/model.onnx")
+    assert model.loaded and model.version.startswith("logreg-")
+    normal = model.score(feature_vector(make_txn(), Features()))
+    burst = make_txn(amount=1.2, channel="online")
+    risky = model.score(
+        feature_vector(burst, Features(attempts_1m=9, attempts_5m=12, first_seen_device=True))
+    )
+    assert 0 <= normal < risky <= 1
