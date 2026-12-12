@@ -1,0 +1,7 @@
+sources:
+- name: silver
+  database: risklens
+  schema: silver
+  tables:
+  - name: decisions
+    description:  One row per payment decision, typed and deduplicated by the silver notebook.

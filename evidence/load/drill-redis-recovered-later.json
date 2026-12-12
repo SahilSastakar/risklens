@@ -1,0 +1,36 @@
+{
+  "run_at": "2026-12-12T07:20:51.945975+00:00",
+  "git_sha": "28240f6",
+  "url": "https://ca-risklens-scorer.orangewater-dcb8a674.australiaeast.azurecontainerapps.io/v1/score",
+  "target_rps": 20.0,
+  "duration_s": 20.0,
+  "achieved_rps": 19.9,
+  "sent": 400,
+  "client_dropped": 0,
+  "error_rate": 0.0,
+  "statuses": {
+    "200": 400
+  },
+  "decisions": {
+    "approve": 399,
+    "step_up": 1
+  },
+  "degraded_responses": 0,
+  "client_latency_ms": {
+    "count": 400,
+    "mean": 190.37,
+    "p50": 160.92,
+    "p95": 246.29,
+    "p99": 615.49,
+    "max": 708.39
+  },
+  "server_latency_ms": {
+    "count": 400,
+    "mean": 5.03,
+    "p50": 4.67,
+    "p95": 7.03,
+    "p99": 9.37,
+    "max": 18.83
+  },
+  "note": "Synthetic data. Client latency includes the network path from the load generator."
+}
