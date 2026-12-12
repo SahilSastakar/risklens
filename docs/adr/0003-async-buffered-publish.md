@@ -1,6 +1,7 @@
-# 0003 Publish decisions asynchronously from a buffer
+# 0003 Publish decisions from an in-memory queue
 
-- Context: the scoring path has a latency budget near 100 ms at p99. A synchronous send to Event Hubs adds a network round trip to every request.
-- Decision: the scorer puts each decision event in the Event Hubs SDK buffer and returns. The SDK sends batches in the background.
-- Alternatives: synchronous send (safer, slower); the outbox pattern with a local store (safest, more moving parts).
-- Consequences: if a replica crashes, events still in its buffer are lost from the ledger even though the payment got a decision. At work I would use an outbox or a synchronous send with a tight timeout. This trade-off is stated, not hidden.
+- Context: the scoring path has a latency budget near 100 ms at p99, and a synchronous send to Event Hubs adds a network round trip to every request.
+- First attempt: the SDK's buffered mode. In the deployed system, events reached Event Hubs minutes late or not at all, and requests timed out waiting on the publish step.
+- Decision: the request puts the event on a bounded queue. One sender task per partition sends whatever is waiting as a batch. Sent, failed, dropped and queued counts are shown in `/ready`.
+- Alternatives: synchronous send (safer, slower); an outbox in a local store (safest, more moving parts).
+- Consequences: events still queued when a replica dies are lost from the ledger. A full queue drops events instead of blocking payments, and counts them. At work I would use an outbox. The partition is picked from a hash of account_id, so the Kafka message key in bronze is now empty.

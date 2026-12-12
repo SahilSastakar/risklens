@@ -1,11 +1,12 @@
 """RiskLens scoring API.
 
 Hot path per request: one Redis pipeline, rules, one in-process model call,
-one non-blocking publish into the producer buffer. No database query.
+one non-blocking put onto the publish queue. No database query.
 """
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 import time
@@ -37,16 +38,35 @@ decision_counter = meter.create_counter("risklens.decisions", description="Decis
 latency_hist = meter.create_histogram("risklens.score_latency_ms", unit="ms")
 
 
+REDIS_POOL_SIZE = 32
+
+
+async def warm_up(rl: dict) -> None:
+    """Open connections before the replica reports ready. Never fails startup."""
+    try:
+        pings = (rl["redis"].ping() for _ in range(REDIS_POOL_SIZE))
+        await asyncio.wait_for(asyncio.gather(*pings, return_exceptions=True), timeout=5)
+    except Exception as exc:
+        log.warning("redis warm-up failed: %s", type(exc).__name__)
+    await rl["publisher"].start()
+
+
 def build_state(settings: Settings, redis_client=None, publisher: Publisher | None = None) -> dict:
     if redis_client is None:
-        from redis.asyncio import Redis
+        from redis.asyncio import BlockingConnectionPool, Redis
 
-        redis_client = Redis(
+        # A fixed pool, opened at startup. Opening a connection takes longer than
+        # the 20 ms read budget, so it must not happen inside a request.
+        pool = BlockingConnectionPool(
             host=settings.redis_host,
             port=settings.redis_port,
-            socket_connect_timeout=settings.redis_timeout_s,
-            socket_timeout=settings.redis_timeout_s,
+            max_connections=REDIS_POOL_SIZE,
+            timeout=settings.redis_timeout_s,
+            socket_connect_timeout=1.0,
+            socket_timeout=0.2,  # backstop; the request budget is enforced in FeatureStore
+            health_check_interval=30,
         )
+        redis_client = Redis(connection_pool=pool)
     if publisher is None:
         publisher = (
             EventHubPublisher(settings.eventhub_namespace, settings.eventhub_name)
@@ -66,6 +86,7 @@ def create_app(state: dict | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.rl = state or build_state(Settings())
+        await warm_up(app.state.rl)
         yield
         await app.state.rl["publisher"].close()
         await app.state.rl["redis"].aclose()
@@ -85,6 +106,7 @@ def create_app(state: dict | None = None) -> FastAPI:
             "status": "ready",
             "model_version": rl["model"].version,
             "redis_breaker": rl["features"].breaker.state,
+            "publisher": rl["publisher"].stats(),
         }
 
     @app.post("/v1/score", response_model=Decision)
