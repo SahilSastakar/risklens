@@ -1,0 +1,36 @@
+07:49:46  Running with dbt=1.12.7
+07:49:48  Registered adapter: databricks=1.13.1
+07:49:48  Found 2 models, 10 data tests, 1 source, 791 macros
+07:49:48  
+07:49:48  Concurrency: 4 threads (target='dev')
+07:49:48  
+07:49:53  1 of 12 START sql table model gold.fct_decisions ............................... [RUN]
+07:49:58  1 of 12 OK created sql table model gold.fct_decisions .......................... [OK in 4.33s]
+07:49:58  2 of 12 START test accepted_values_fct_decisions_decision__approve__step_up__decline  [RUN]
+07:49:58  3 of 12 START test asserts_gold_matches_silver ................................. [RUN]
+07:49:58  4 of 12 START test not_null_fct_decisions_amount ............................... [RUN]
+07:49:58  5 of 12 START test not_null_fct_decisions_decision ............................. [RUN]
+07:49:59  4 of 12 PASS not_null_fct_decisions_amount ..................................... [PASS in 1.80s]
+07:49:59  5 of 12 PASS not_null_fct_decisions_decision ................................... [PASS in 1.80s]
+07:49:59  6 of 12 START test not_null_fct_decisions_event_date ........................... [RUN]
+07:49:59  7 of 12 START test not_null_fct_decisions_transaction_id ....................... [RUN]
+07:50:00  3 of 12 PASS asserts_gold_matches_silver ....................................... [PASS in 2.19s]
+07:50:00  8 of 12 START test unique_fct_decisions_transaction_id ......................... [RUN]
+07:50:00  2 of 12 PASS accepted_values_fct_decisions_decision__approve__step_up__decline . [PASS in 2.82s]
+07:50:01  7 of 12 PASS not_null_fct_decisions_transaction_id ............................. [PASS in 1.55s]
+07:50:01  6 of 12 PASS not_null_fct_decisions_event_date ................................. [PASS in 1.55s]
+07:50:01  8 of 12 PASS unique_fct_decisions_transaction_id ............................... [PASS in 1.49s]
+07:50:01  9 of 12 START sql table model gold.daily_risk_metrics .......................... [RUN]
+07:50:06  9 of 12 OK created sql table model gold.daily_risk_metrics ..................... [OK in 4.45s]
+07:50:06  10 of 12 START test not_null_daily_risk_metrics_approval_rate .................. [RUN]
+07:50:06  11 of 12 START test not_null_daily_risk_metrics_event_date ..................... [RUN]
+07:50:06  12 of 12 START test not_null_daily_risk_metrics_region ......................... [RUN]
+07:50:08  10 of 12 PASS not_null_daily_risk_metrics_approval_rate ........................ [PASS in 1.81s]
+07:50:08  12 of 12 PASS not_null_daily_risk_metrics_region ............................... [PASS in 1.82s]
+07:50:08  11 of 12 PASS not_null_daily_risk_metrics_event_date ........................... [PASS in 1.83s]
+07:50:08  
+07:50:08  Finished running 2 table models, 10 data tests in 0 hours 0 minutes and 19.57 seconds (19.57s).
+07:50:08  
+07:50:08  Completed successfully
+07:50:08  
+07:50:08  Done. PASS=12 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=12

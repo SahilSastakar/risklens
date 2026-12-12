@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: fct_decisions
+    description: Every payment decision, one row per transaction. Synthetic data.
+    columns:
+      - name: transaction_id
+        description: Unique ID of the payment. The key of this table.
+        data_tests:
+          - unique
+          - not_null
+      - name: decision
+        description: What the scorer decided.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['approve', 'step_up', 'decline']
+      - name: amount
+        description: Payment amount in AUD.
+        data_tests:
+          - not_null
+      - name: event_date
+        description: Calendar date of the payment, in UTC.
+        data_tests:
+          - not_null
+
+  - name: daily_risk_metrics
+    description: Risk rates per day and region. One row per event_date and region.
+    columns:
+      - name: event_date
+        description: Calendar date of the payments.
+        data_tests:
+          - not_null
+      - name: region
+        description: Australian region of the account.
+        data_tests:
+          - not_null
+      - name: approval_rate
+        description: Share of payments approved, from 0 to 1.
+        data_tests:
+          - not_null
