@@ -1,0 +1,14 @@
+Feature freshness: time from a scoring decision to the Redis features being updated.
+Synthetic data. Source: the risklens.feature_staleness_s metric in Application Insights.
+
+Updater kept warm (1 replica), 12 December 2026, 14:54 to 14:59 UTC
+  events measured 643, all under 5 s, mean 1.71 s, worst 2.67 s
+  This was a light load. The laptop load test failed on the network (no responses
+  received), and only these 643 requests reached the scorer. Not a result at 50 rps.
+
+Earlier load tests, updater allowed to scale to zero
+  Not within the 5 s target. Intervals with more than 3,000 events had delays of
+  34 to 231 s at worst, and many events were not provably under 5 s.
+
+Likely cause, not proven: starting the updater from zero replicas and scaling up.
+To confirm: repeat at 100 rps from inside Azure with a warm updater.
