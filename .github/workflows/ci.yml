@@ -61,6 +61,7 @@ jobs:
       ARM_USE_OIDC: "true"
       TF_VAR_acr_name: ${{ vars.ACR_NAME }}
       TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
+      TF_VAR_developer_object_id: ${{ vars.DEVELOPER_OBJECT_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3

@@ -55,3 +55,9 @@ variable "budget_amount" {
   type        = number
   default     = 5000
 }
+
+variable "developer_object_id" {
+  description = "Entra object ID of the developer who runs the investigator locally. Empty skips the roles."
+  type        = string
+  default     = ""
+}
