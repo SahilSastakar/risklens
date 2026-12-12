@@ -159,4 +159,4 @@ CREATE SCHEMA IF NOT EXISTS risklens.gold;
 - Failure drills and canary: `scripts/drill_updater.py`, `scripts/send_poison.py`, `scripts/canary.py`.
 - For the drills, `az containerapp` changed replica limits and revisions by hand. The next
   `terraform apply` returns them to the values in `infra/`.
-- Tomorrow before pushing: set the GitHub variable `PIPELINE_OBJECT_ID` (see `infra/bootstrap/bootstrap.sh`).
+- `gh variable set PIPELINE_OBJECT_ID`, the same value `infra/bootstrap/bootstrap.sh` now sets.
