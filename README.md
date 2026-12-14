@@ -6,7 +6,9 @@ Real-time payment risk decisions on Azure. Each payment gets `approve`, `step_up
 All data is synthetic and nobody uses this system. It is a personal project with a
 production-style architecture, load-tested at 100 requests per second.
 
-**Try it offline:** clone the repo and open [demo/index.html](demo/index.html) in a browser.
+**Try it offline:** clone the repo and open these in a browser.
+- [demo/index.html](demo/index.html): score payments.
+- [demo/investigator.html](demo/investigator.html): the investigator's recorded answers.
 
 ## How it works
 
@@ -112,6 +114,9 @@ has read-only tools and can also run as an MCP server. On a golden set of 55 que
 The instructions were corrected after the first run, so these questions are not an unseen
 test set ([report](evidence/copilot/eval-report.txt)).
 
+The answers can be browsed in a small React page ([web](web)). It replays the recorded
+answers and does not call a model.
+
 Two other models were compared with the live one, and a monitoring report and an R check of
 the statistics are in [evidence/model](evidence/model).
 
@@ -127,6 +132,7 @@ build from 10 to 12 December was ₹720 when read, mostly Databricks
 ```bash
 uv sync
 uv run pytest
+cd web && npm ci && npm run build   # rebuilds demo/investigator.html
 uv run --group train python training/train.py   # needs the ledger export in data/export
 ```
 
@@ -144,6 +150,7 @@ the GitHub variables) and merge to `main`. See [docs/manual-steps.md](docs/manua
 | `training` | Model training and the drift scenario |
 | `metrics`, `evals` | Metric definitions and the investigator's golden questions |
 | `dashboards`, `scripts` | Dashboard definition, drills, canary and job deployment |
+| `web` | React page for the investigator's recorded answers |
 | `demo` | Offline demo |
 | `docs` | Decision records and manual steps |
 | `evidence` | Test output, reports and screenshots |

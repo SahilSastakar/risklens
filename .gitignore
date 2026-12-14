@@ -245,3 +245,7 @@ CLAUDE.md
 CLAUDE.local.md
 **/CLAUDE.md
 .mcp.json
+
+# React investigator page
+web/node_modules/
+web/dist/
