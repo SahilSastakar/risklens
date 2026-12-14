@@ -1,14 +1,49 @@
 # RiskLens
 
-Real-time payment risk decisions on Azure. Each payment gets `approve`, `step_up` or
-`decline`, with the reasons, and every decision is recorded so it can be audited.
+**Real-time payment risk decisions on Azure.** Each card payment gets `approve`, `step_up`
+or `decline` with the reasons, and every decision is recorded so it can be audited.
 
-All data is synthetic and nobody uses this system. It is a personal project with a
-production-style architecture, load-tested at 100 requests per second.
+A fraud check has to answer while the customer waits, keep working when a part of it fails,
+and leave a trail that an analyst can question later. RiskLens builds that path end to end:
+a scoring API, a streaming pipeline into a lakehouse, a model with monitoring, and an
+investigator that answers questions about the decisions.
 
-**Try it offline:** clone the repo and open these in a browser.
-- [demo/index.html](demo/index.html): score payments.
-- [demo/investigator.html](demo/investigator.html): the investigator's recorded answers.
+This is a personal project on **synthetic data**. Nobody uses it, and it was load-tested at
+100 requests per second. The Azure resources are now switched off, so the results here come
+from saved evidence, and the two demos run on your own machine.
+
+## Highlights
+
+| Area | Result |
+|---|---|
+| Speed | 100 requests per second, 12,000 of 12,000 succeeded, p99 12.92 ms inside the API |
+| Failure handling | With Redis stopped, payments were still scored using rules only |
+| Safe releases | A broken canary release was rolled back in 23.7 s |
+| Data quality | 64 dbt data tests and 1 unit test, with reconciliation from raw events to gold |
+| Model | Gini 0.896 and KS 0.843 on a time-based test split |
+| Investigator | 34 of 35 number questions correct on its golden set |
+
+What fell short is written down too: see [Measured results](#measured-results) and
+[Not built](#not-built).
+
+## Try it
+
+Clone the repository and open either file in a browser. Neither needs a server or an account.
+
+| [Score a payment](demo/index.html) | [Browse the investigator](demo/investigator.html) |
+|---|---|
+| ![Payment demo declining a card testing burst](docs/images/payment-demo.png) | ![Investigator page with a cited policy answer](docs/images/investigator.png) |
+
+## Built with
+
+| Part | Tools |
+|---|---|
+| Scoring API | Python, FastAPI, ONNX Runtime, Redis |
+| Streaming | Azure Event Hubs, Container Apps with KEDA |
+| Lakehouse | Databricks, Delta Lake, Unity Catalog, dbt |
+| Models and checks | Logistic regression, LightGBM, scorecard, PSI and CSI, R |
+| Investigator | Azure OpenAI, Azure AI Search, MCP, React |
+| Operations | Terraform, GitHub Actions with OIDC, Key Vault, Application Insights |
 
 ## How it works
 
